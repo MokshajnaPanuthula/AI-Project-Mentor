@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>project workspace</title>
+        <style>
+
+/* NEW PROJECT WORKSPACE */
+
+.new-project {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f4f1f5;
+}
+
+/* TOP BAR */
+
+.new-project .top-bar {
+    height: 65px;
+    background-color: #252525;
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 20px;
+}
+
+.new-project .top-bar h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+/* TOP BUTTONS */
+
+.new-project .buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.new-project .buttons button {
+    padding: 10px 16px;
+
+    border: none;
+    border-radius: 5px;
+
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.new-project .buttons button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.new-project .run-btn {
+    background-color: #4caf50;
+    color: white;
+}
+
+.new-project .debug-btn {
+    background-color: #f0ad4e;
+    color: white;
+}
+
+.new-project .run-debug-btn {
+    background-color: #337ab7;
+    color: white;
+}
+
+/* MAIN WORKSPACE */
+
+.new-project .workspace {
+    height: calc(100vh - 65px);
+
+    display: flex;
+    flex-direction: column;
+}
+
+/* CODE EDITOR */
+
+.new-project .code-section {
+    height: 65%;
+    padding: 15px 15px 5px 15px;
+}
+
+.new-project .editor-header {
+    background-color: #252525;
+    color: white;
+
+    padding: 10px 15px;
+}
+
+.new-project .editor-header h3 {
+    margin: 0;
+}
+
+.new-project .code-editor {
+    width: 100%;
+    height: calc(100% - 43px);
+
+    background-color: #1e1e1e;
+    color: white;
+
+    border: none;
+    outline: none;
+
+    padding: 15px;
+    box-sizing: border-box;
+
+    resize: none;
+
+    font-family: Consolas, monospace;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* OUTPUT TERMINAL */
+
+.new-project .terminal-section {
+    height: 35%;
+    padding: 5px 15px 15px 15px;
+}
+
+.new-project .terminal-header {
+    background-color: #252525;
+    color: white;
+
+    padding: 10px 15px;
+}
+
+.new-project .terminal-header h3 {
+    margin: 0;
+}
+
+.new-project .terminal {
+    height: calc(100% - 43px);
+
+    background-color: #111;
+    color: #ddd;
+
+    padding: 15px;
+    box-sizing: border-box;
+
+    font-family: Consolas, monospace;
+    font-size: 14px;
+
+    overflow-y: auto;
+}
+
+.new-project .terminal-line {
+    display: flex;
+    gap: 10px;
+}
+
+.new-project .terminal-symbol {
+    color: #4caf50;
+}
+.new-project {
+    background-color: rgb(113, 113, 203) !important;
+}
+
+        </style>
+    </head>
+    <body class="new-project">
+        <div class="top-bar">
+            <h2>AI-Project Mentor Workspace</h2>
+            <div class="buttons">
+                <button class="run-btn" id="runBtn">Run</button>
+                <button class="debug-btn" id="debugBtn">Debug</button>
+                <button class="run-debug-btn" id="runDebugBtn">Run &amp; Debug</button>
+            </div>
+        </div>
+        <!--main workspace-->
+        <div class="workspace">
+            <!--code-editor-->
+            <div class="code-section">
+                <div class="editor-header">
+                    <h3>Code Editor</h3>
+                </div>
+                <textarea class="code-editor" id="codeEditor" placeholder="Write your code here..."></textarea>
+            </div>
+            <!--output terminal-->
+            <div class="terminal-section">
+                <div class="terminal-header">
+                    <h3>Output Terminal</h3>
+                </div>
+                <div class="terminal" id="terminalOutput">
+                    <div class="terminal-line">
+                        <span class="terminal-symbol"></span>
+                        <span>program output will appear here...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script src="auth.js"></script>
+        <script src="new_project.js"></script>
+    </body>
+</html>

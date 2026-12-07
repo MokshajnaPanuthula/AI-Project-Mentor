@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>forgot-password</title>
+        <style>
+            body {
+    background-image: url("background image1.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+
+}
+fieldset
+{
+    display: flex;
+    width: 400px;
+    height: 300px;
+    align-items: center;
+    flex-direction: column;
+    border-radius: 50px;
+    margin-top: 150px;
+    border-width: 5px;
+}
+.flex-content
+{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-top: -100px;
+    margin-left: -300px;
+
+}
+.content {
+    display: flex;
+    flex-direction: column;
+    border-top: 50px;
+    height: 50px;
+    input {
+        height: 30px;
+    }
+}
+
+input {
+    padding-left: 7px;
+    padding: 7px;
+    border: 2px;
+    border-radius: 10px;
+    
+
+}
+label {
+    margin-bottom: 5px;
+    margin-top: 50px;
+    font-weight: 550;
+    font-size: larger;
+}
+.genotp
+{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 170px;
+    height: 30px;
+    margin-top: 80px;
+    margin-bottom: 25px;
+
+}
+button {
+    height: 50px;
+    width: 180px;
+    margin-left: -5px;
+    border-radius: 10px;
+    border-right: 10px;
+    padding-left: 6px;
+    cursor: pointer;
+
+
+}
+.verify button {
+    height: 30px;
+    width: 60px;
+}
+input:disabled,
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Message line under the box */
+#message {
+    width: 400px;
+    margin-top: 15px;
+    text-align: center;
+    font-weight: bold;
+    min-height: 20px;
+}
+#message.error {
+    color: #c0392b;
+}
+#message.success {
+    color: #1e8449;
+}
+.back-link {
+    margin-top: 10px;
+}
+
+/* New-password dialog box */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+.modal[hidden] {
+    display: none;
+}
+.modal-box {
+    background: white;
+    width: 340px;
+    padding: 25px 30px;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+}
+.modal-box h3 {
+    margin: 0 0 5px 0;
+    text-align: center;
+}
+.modal-box label {
+    margin-top: 15px;
+    margin-bottom: 5px;
+    font-size: medium;
+}
+.modal-box input {
+    height: 36px;
+    border: 1px solid #999;
+}
+#modalMessage {
+    min-height: 20px;
+    margin-top: 12px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 14px;
+}
+#modalMessage.error {
+    color: #c0392b;
+}
+#modalMessage.success {
+    color: #1e8449;
+}
+.modal-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+.modal-buttons button {
+    height: 40px;
+    width: 120px;
+    margin-left: 0;
+}
+
+
+        </style>
+       
+    </head>
+    <body>
+        <div class="flex-content">
+            <fieldset>
+                <div class="content">
+                    <label for="email">Email:</label>
+                    <input id="email" type="email" placeholder="enter email" autocomplete="email">
+                    </div>
+                <div class="genotp">
+                    <button type="button" id="btnGenerate">Generate OTP</button>
+                </div>
+                <div class="content">
+                    <input id="otp" type="text" inputmode="numeric" maxlength="6" placeholder="enter OTP" autocomplete="one-time-code" disabled>
+                </div>
+                <div class="verify">
+                    <button type="button" id="btnVerify" disabled>verify</button>
+                </div>
+            </fieldset>
+            <div id="message"></div>
+            <div class="back-link"><a href="login.html">Back to login</a></div>
+        </div>
+
+        <!-- Opens after the OTP is verified -->
+        <div class="modal" id="resetModal" hidden>
+            <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+                <h3 id="modalTitle">Set a new password</h3>
+                <label for="newPass">New password:</label>
+                <input id="newPass" type="password" placeholder="enter new password" autocomplete="new-password">
+                <label for="newPass2">Re-enter password:</label>
+                <input id="newPass2" type="password" placeholder="re-enter password" autocomplete="new-password">
+                <div id="modalMessage"></div>
+                <div class="modal-buttons">
+                    <button type="button" id="btnCancel">Cancel</button>
+                    <button type="button" id="btnReset">Login</button>
+                </div>
+            </div>
+        </div>
+
+        <script src="forgot.js"></script>
+    </body>
+</html>

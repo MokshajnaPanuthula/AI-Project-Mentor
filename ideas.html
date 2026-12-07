@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Ideas - AI Project Mentor</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #10182d;
+            color: white;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #78aaff;
+        }
+
+        .description {
+            text-align: center;
+            color: #cbd5e1;
+        }
+        .main-container {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 30px;
+        }
+
+        .ideas-container {
+            display: flex;
+            flex-direction :column;
+            gap: 15px;
+            width: 300px;
+            flex-shrink: 0;
+        }
+
+        .idea-card {
+            background: linear-gradient(135deg, #69a8ff, #4169d8);
+            color: white;
+            padding: 22px 12px;
+            border: none;
+            border-radius: 15px;
+            min-height: 90px;
+            font-size: 17px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .idea-card:hover {
+            transform: translateY(-4px);
+            background: #87b6ff;
+        }
+
+        .idea-card.active {
+            outline: 3px solid white;
+        }
+
+        .details-box {
+            display: none;
+            background: #ffffff;
+            color: #202942;
+            border-radius: 14px;
+            padding: 22px;
+            width: 450px;
+            margin: 0;
+            box-sizing: border-box;
+            box-shadow: 0 5px 20px #00000040;
+            flex-shrink: 0;
+        }
+
+        .details-box h2 {
+            color: #315bc4;
+            margin-top: 0;
+        }
+
+        .details-box p {
+            line-height: 1.6;
+        }
+
+        .close-btn {
+            background: #315bc4;
+            color: white;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .back-btn {
+            background: transparent;
+            color: white;
+            border: 1px solid #78aaff;
+            padding: 9px 15px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        .idea-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+        .idea-row .idea-card {
+            flex: 0 0 300px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="back-btn"
+        onclick="window.location.href='homepage.html'">← Back</button>
+
+    <h1>Explore Project Ideas</h1>
+
+    <p class="description">
+        Select a project idea to learn more about it.
+    </p>
+    <div class="main-container">
+        <div class="ideas-container" id="ideasContainer">
+
+            <button class="idea-card" onclick="showIdea(0)">
+                AI Chatbot
+            </button>
+
+            <button class="idea-card" onclick="showIdea(1)">
+                Traffic Sign Recognition
+            </button>
+
+            <button class="idea-card" onclick="showIdea(2)">
+                Student Management System
+            </button>
+
+            <button class="idea-card" onclick="showIdea(3)">
+                Online Complaint System
+            </button>
+
+            <button class="idea-card" onclick="showIdea(4)">
+                Personal Portfolio
+            </button>
+
+            <button class="idea-card" onclick="showIdea(5)">
+                Expense Tracker
+            </button>
+
+            <button class="idea-card" onclick="showIdea(6)">
+                Online Quiz System
+            </button>
+
+            <button class="idea-card" onclick="showIdea(7)">
+                Weather Forecast Website
+            </button>
+
+            <button class="idea-card" onclick="showIdea(8)">
+                E-Learning Website
+            </button>
+
+            <button class="idea-card" onclick="showIdea(9)">
+                Job Portal
+            </button>
+
+            <button class="idea-card" onclick="showIdea(10)">
+                AI Resume Analyzer
+            </button>
+
+            <button class="idea-card" onclick="showIdea(11)">
+                Library Management System
+            </button>
+        </div>
+
+
+        <div class="details-box" id="detailsBox">
+
+            <h2 id="ideaTitle"></h2>
+
+            <p>
+                <strong>Problem:</strong>
+                <span id="ideaProblem"></span>
+            </p>
+
+            <p>
+                <strong>Solution:</strong>
+                <span id="ideaSolution"></span>
+            </p>
+
+            <p>
+                <strong>Technologies:</strong>
+                <span id="ideaTech"></span>
+            </p>
+
+            <p>
+                <strong>Main Modules:</strong>
+                <span id="ideaModules"></span>
+            </p>
+
+            <button class="close-btn" onclick="closeIdea()">
+                Close Details
+            </button>
+
+        </div>
+    </div>
+
+    <script>
+        const ideas = [
+            {
+                title: "AI Chatbot",
+                problem: "Users often need quick answers to common questions.",
+                solution: "Build a chatbot that answers user questions.",
+                tech: "HTML, CSS, JavaScript, Python, Flask",
+                modules: "Chat interface, question handling, response display"
+            },
+            {
+                title: "Traffic Sign Recognition",
+                problem: "Drivers may miss or misunderstand road signs.",
+                solution: "Use AI to identify traffic signs from uploaded images.",
+                tech: "HTML, CSS, JavaScript, Python, Flask, OpenCV",
+                modules: "Image upload, sign prediction, confidence display, history"
+            },
+            {
+                title: "Student Management System",
+                problem: "Managing student details manually takes time.",
+                solution: "Store and manage student records digitally.",
+                tech: "HTML, CSS, JavaScript, Python, SQLite",
+                modules: "Add students, view records, update details, search"
+            },
+            {
+                title: "Online Complaint System",
+                problem: "Reporting and tracking complaints can be difficult.",
+                solution: "Allow users to submit complaints and track their status.",
+                tech: "HTML, CSS, JavaScript, Python, SQLite",
+                modules: "User login, complaint submission, admin dashboard, reports"
+            },
+            {
+                title: "Personal Portfolio",
+                problem: "Students need a place to showcase their skills and work.",
+                solution: "Create a website presenting projects and achievements.",
+                tech: "HTML, CSS, JavaScript",
+                modules: "About, skills, projects, contact"
+            },
+            {
+                title: "Expense Tracker",
+                problem: "People may struggle to track daily spending.",
+                solution: "Record expenses and calculate spending totals.",
+                tech: "HTML, CSS, JavaScript, SQLite",
+                modules: "Add expenses, categories, totals, expense history"
+            },
+            {
+                title: "Online Quiz System",
+                problem: "Conducting and evaluating quizzes manually takes time.",
+                solution: "Create quizzes and calculate scores automatically.",
+                tech: "HTML, CSS, JavaScript, Python, SQLite",
+                modules: "Questions, timer, scoring, results"
+            },
+            {
+                title: "Weather Forecast Website",
+                problem: "Users need weather information for planning activities.",
+                solution: "Display weather conditions using a weather API.",
+                tech: "HTML, CSS, JavaScript, Weather API",
+                modules: "City search, current weather, forecast, weather details"
+            },
+            {
+                title: "E-Learning Website",
+                problem: "Learning materials can be scattered across different places.",
+                solution: "Organize lessons and learning resources in one website.",
+                tech: "HTML, CSS, JavaScript, Python, SQLite",
+                modules: "Courses, lessons, student accounts, progress tracking"
+            },
+            {
+                title: "Job Portal",
+                problem: "Job seekers may find it difficult to locate relevant jobs.",
+                solution: "Let users browse jobs and submit applications.",
+                tech: "HTML, CSS, JavaScript, Python, SQLite",
+                modules: "Job listings, search, employer section, applications"
+            },
+            {
+                title: "AI Resume Analyzer",
+                problem: "Students may not know how well their resume matches a job.",
+                solution: "Analyze resume text against a job description.",
+                tech: "HTML, CSS, JavaScript, Python, NLP",
+                modules: "Resume upload, text extraction, skill matching, feedback"
+            },
+            {
+                title: "Library Management System",
+                problem: "Tracking books and borrowing records manually is difficult.",
+                solution: "Manage books and borrowing records digitally.",
+                tech: "HTML, CSS, JavaScript, Python, SQLite",
+                modules: "Book records, member records, issue books, returns"
+            }
+        ];
+
+        function showIdea(index) {
+            let idea = ideas[index];
+
+            document.getElementById("ideaTitle").innerText =
+                idea.title;
+
+            document.getElementById("ideaProblem").innerText =
+                idea.problem;
+
+            document.getElementById("ideaSolution").innerText =
+                idea.solution;
+
+            document.getElementById("ideaTech").innerText =
+                idea.tech;
+
+            document.getElementById("ideaModules").innerText =
+                idea.modules;
+            const container =
+                document.getElementById("ideasContainer");
+            const details = 
+                document.getElementById("detailsBox");
+
+// Restore buttons from previous rows
+            container.querySelectorAll(".idea-row").forEach(row => {
+                const button = row.querySelector(".idea-card");
+
+                if (button) {
+                    container.insertBefore(button, row);
+                }
+
+                row.remove();
+            });
+
+// Find the clicked button
+            const selectedButton =
+                container.querySelectorAll(".idea-card")
+            [index];
+
+// Create a row for the button and details
+            const row = document.createElement("div");
+            row.className = "idea-row";
+
+            container.insertBefore(row, selectedButton);
+            row.appendChild(selectedButton);
+            row.appendChild(details);
+
+            details.style.display = "block";             
+
+            document.querySelectorAll(".idea-card").forEach(
+                function(card) {
+                    card.classList.remove("active");
+                }
+            );
+
+            document.querySelectorAll(".idea-card")[index]
+                .classList.add("active");
+        }
+
+        function closeIdea() {
+            document.getElementById("detailsBox").style.display =
+                "none";
+
+            document.querySelectorAll(".idea-card").forEach(
+                function(card) {
+                    card.classList.remove("active");
+                }
+            );
+        }
+    </script>
+
+</body>
+</html>

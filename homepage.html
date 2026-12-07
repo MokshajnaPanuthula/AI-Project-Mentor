@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+       <meta charset="UTF-8">
+       <meta name="viewport" content="width=device-width, initial-scale=1.0">
+       <title>AI Project Mentor - Home</title>
+       <style>
+        body.home {
+    background-color: #10182d;
+}
+.menu {
+        position: relative;
+        margin: 20px 0 0 20px;
+}
+.topbar {
+    width: 40px;
+    height: 40px;
+}
+.menu h1 {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        margin: 0;
+        color: white;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: xx-large;
+}
+.menu-btn {
+        font-size: 30px;
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+}
+.drop-down {
+        display: none;
+        position: absolute;
+        top: 45px;
+        left: 0;
+        z-index: 10;
+        background: white;
+        width: 150px;
+        border-radius: 5px;
+}
+.drop-down.open {
+        display: block;
+}
+.drop-down a {
+        display: block;
+        padding: 12px;
+        text-decoration: none;
+        color: black;
+}
+
+.buttons {
+        display: grid;
+        grid-template-columns: 200px 200px;
+        gap: 200px;
+        column-gap: 200px;
+        row-gap: 70px;
+        justify-content: center;
+        margin-top: 150px;
+    
+}
+.buttons a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 130px;
+        width: 300px;
+        font-size: 20px;
+        font-family: Arial, sans-serif;
+        text-decoration: none;
+        border-radius: 20px;
+        cursor: pointer;
+        color: whitesmoke;
+        background: linear-gradient(135deg, #69a8ff, #4169d8);
+}
+.buttons a:nth-child(1),
+.buttons a:nth-child(3) {
+    animation: fromLeft 1s ease-out;
+}
+
+.buttons a:nth-child(2),
+.buttons a:nth-child(4) {
+    animation: fromRight 1s ease-out;
+}
+
+@keyframes fromLeft {
+    from {
+        transform: translateX(-500px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fromRight {
+    from {
+        transform: translateX(500px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+       </style>
+    </head> 
+    <body class="home">
+        <div class="menu">
+            <div class="topbar">
+                <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-label="Open menu">&#9776;</button>
+                <h1>AI project mentor</h1>
+            </div>
+            <div class="drop-down" id="dropDown">
+                <a href="homepage.html">home</a>
+                <a href="about.html">about</a>
+                <a href="contact.html">contact</a>
+                <a href="help.html">help?</a>
+                <a href="#" id="logoutLink" style="color: red;">logout</a>
+            </div>
+        </div>
+        <div class="buttons">
+            <a href="new_project.html">Create your own project</a>
+            <a href="my_projects.html">My projects</a>
+            <a href="ideas.html">Project ideas</a>
+            <a href="AI.html">ask AI to generate</a>
+        </div>
+
+        <script src="auth.js"></script>
+        <script>
+            // Only logged-in users may see this page
+            requireLogin();
+
+            // ----- Menu: opens and closes only when the button is clicked -----
+            const menuBtn = document.getElementById("menuBtn");
+            const dropDown = document.getElementById("dropDown");
+
+            function setMenu(open) {
+                dropDown.classList.toggle("open", open);
+                menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+            }
+
+            menuBtn.addEventListener("click", function (event) {
+                event.stopPropagation(); // so the "click outside" rule below does not close it at once
+                setMenu(!dropDown.classList.contains("open"));
+            });
+
+            // Clicking anywhere else, or pressing Esc, closes the menu
+            document.addEventListener("click", function (event) {
+                if (!dropDown.contains(event.target)) setMenu(false);
+            });
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") setMenu(false);
+            });
+
+            // ----- Logout -----
+            document.getElementById("logoutLink").addEventListener("click", function (event) {
+                event.preventDefault();
+                logout();
+            });
+        </script>
+    </body>
+</html>

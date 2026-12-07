@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>create-account</title>
+        <style>
+            body{
+    background-image: url("background image6.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+h2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: xx-large;
+
+}
+
+.field {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 100px;
+    margin-left: 350px;
+
+}
+fieldset{
+    display: flex;
+    background-color: rgb(251, 169, 169);
+    flex-direction: column;
+    padding: 20px;
+    min-height: 300px;
+    width: 400px;
+    border-radius: 50px;
+    border-width: 4px;
+    border-color: rgba(255, 255, 255, 0.477);
+
+}
+.header {
+    display: flex;
+    justify-content: center;
+}
+input {
+    height: 30px;
+}
+.textboxes {
+    margin-left: 50px;
+}
+.mainbox {
+    margin-left: 50px;
+    input {
+        margin-left: 40px;
+        margin-bottom: 15px;
+        border-radius: 5px;
+        border: none;
+    }
+}
+.pass {
+    margin-left: 24px;
+    input {
+        margin-left: 9px;
+        margin-bottom: 15px;
+        border-radius: 5px;
+        border: none;
+    }
+
+}
+.pass1 {
+    margin-left: 6px;
+    input {
+        margin-bottom: 15px;
+        border-radius: 5px;
+        border: none;
+    }
+}
+button {
+    margin-left: 290px;
+    height: 30px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+label {
+    font-weight: 500;
+}
+#message {
+    min-height: 20px;
+    margin-top: 12px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+}
+#message.error {
+    color: #c0392b;
+}
+#message.success {
+    color: #1e8449;
+}
+.login-link {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 14px;
+}
+
+        </style>
+    </head>
+    <body>
+        <div>
+            <div class="title">
+                <h2>AI Project Mentor </h2>
+            </div>
+            <form id="signupForm">
+            <div class="field">
+                <fieldset>
+                    <div class="header">
+                        <h3>SIGN UP</h3>
+                    </div>
+                    <div class="textboxes">
+                        <div class="mainbox">
+                            <div class="name">
+                                <label for="name">Name :</label>
+                                <input id="name" type="text" placeholder="Enter your name" maxlength="50" required>
+                            </div>
+                            <div class="email">
+                                <label for="email">Email :</label>
+                                <input id="email" type="email" placeholder="enter email" required>
+                            </div>
+                        </div>
+                        <div class="pass">
+                            <label for="pass">New password :</label>
+                            <input id="pass" type="password" placeholder="enter new password" minlength="8" required>
+                        </div>
+                        <div class="pass1">
+                            <label for="pass1">Re-Enter password :</label> 
+                            <input id="pass1" type="password" placeholder="Re-Enter password" required>
+                        </div>
+                    </div>
+                    <div class="btn">
+                        <button type="submit" id="btnSignup">SIGN UP</button>
+                    </div>
+                    <div id="message"></div>
+                    <div class="login-link">
+                        Already have an account? <a href="login.html">Login</a>
+                    </div>
+                </fieldset>
+            </div>
+            </form>
+        </div>
+        <script src="create-acc.js"></script>
+    </body>
+</html>
