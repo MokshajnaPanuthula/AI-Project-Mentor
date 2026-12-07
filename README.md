@@ -24,14 +24,14 @@ The platform brings project management, programming practice, and project guidan
 
 ## 🛠️ Technologies Used
 
-| Technology | Purpose |
-|---|---|
-| HTML5 | Page structure |
-| CSS3 | Styling and design |
-| JavaScript | Frontend functionality |
-| Python | Backend development |
-| Flask | Backend framework |
-| C / GCC | C program compilation and execution |
+| Technology   | Purpose                                 |
+| ------------ | --------------------------------------- |
+| HTML5        | Page structure                          |
+| CSS3         | Styling and design                      |
+| JavaScript   | Frontend functionality                  |
+| Python       | Backend development                     |
+| Flask        | Backend framework                       |
+| C / GCC      | C program compilation and execution     |
 | Git & GitHub | Version control and source code hosting |
 
 ## 📂 Project Modules
@@ -50,29 +50,21 @@ The platform brings project management, programming practice, and project guidan
 
 1. Clone the repository:
 
-   
    git clone https://github.com/MokshajnaPanuthula/AI-Project-Mentor.git
-   
 
 2. Open the project folder:
 
-   
    cd AI-Project-Mentor
-  
 
 3. Install the required Python dependencies:
 
-   
    pip install flask flask-cors
-  
 
 4. Ensure Python and GCC are installed and available in your system PATH.
 
 5. Start the Flask backend:
 
-  
    python app.py
-
 
 6. Open the frontend using VS Code Live Server or your configured frontend server.
 
@@ -100,4 +92,22 @@ GitHub: [MokshajnaPanuthula](https://github.com/MokshajnaPanuthula)
 
 ⭐ If you find this project interesting, consider starring the repository!
 
-*This project is actively under development. More features and improvements are coming.*
+_This project is actively under development. More features and improvements are coming._
+
+## 📸 Project Screenshots
+
+### Login Page
+
+![Login](screenshots/login.png)
+
+### Homepage
+
+![Homepage](screenshots/homepage.png)
+
+### Project Ideas
+
+![Ideas](screenshots/ideas.png)
+
+### Project Editor
+
+![Project Editor](screenshots/project-editor.png)
