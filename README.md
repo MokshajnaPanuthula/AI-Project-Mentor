@@ -111,3 +111,7 @@ _This project is actively under development. More features and improvements are 
 ### Project Editor
 
 ![Project Editor](screenshots/newproject.png)
+
+### My projects
+
+![my projects](screenshots/myprojects.png)
