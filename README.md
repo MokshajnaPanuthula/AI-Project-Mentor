@@ -106,8 +106,8 @@ _This project is actively under development. More features and improvements are 
 
 ### Project Ideas
 
-![Ideas](screenshots/ideas.png)
+![project ideas](screenshots/projectideas.png)
 
 ### Project Editor
 
-![Project Editor](screenshots/project-editor.png)
+![Project Editor](screenshots/newproject.png)
