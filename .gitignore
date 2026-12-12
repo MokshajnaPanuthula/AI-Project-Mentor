@@ -19,3 +19,15 @@ venv/
 Thumbs.db
 #secret key
 secret.key
+
+
+# Email credentials
+mail_config.json
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Secret keys
+secret.key

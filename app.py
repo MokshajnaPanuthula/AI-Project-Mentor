@@ -73,13 +73,25 @@ def load_secret_key():
 
 app.config["SECRET_KEY"] = load_secret_key()
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+is_production = os.environ.get("APP_ENV") == "production"
+
+app.config["SESSION_COOKIE_SAMESITE"] = "None" if is_production else "Lax"
+app.config["SESSION_COOKIE_SECURE"] = is_production
+
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
 
 # Allow the frontend (VS Code Live Server) to call this backend.
 # supports_credentials lets the browser send the login cookie.
-CORS(app, origins=["http://127.0.0.1:5500", "http://localhost:5500"],
-     supports_credentials=True)
+CORS(
+    app,
+    origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "https://ai-project-mentor-4a9l.netlify.app"
+    ],
+    supports_credentials=True
+)
 
 
 # =====================================================================
@@ -633,6 +645,14 @@ def get_owned_session(session_id):
 @app.route("/run", methods=["POST"])
 @login_required
 def run_code():
+    if os.environ.get("APP_ENV") == "production":
+        return reply(
+            False,
+            "request",
+            errors="The online C compiler is temporarily unavailable.",
+            status=503
+        )
+
     data = request.get_json(silent=True)
     if not data:
         return reply(False, "request",
