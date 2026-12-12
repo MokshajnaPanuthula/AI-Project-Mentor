@@ -23,6 +23,7 @@ import hmac
 import json
 import os
 import re
+import requests
 import secrets
 import shutil
 import smtplib
@@ -314,32 +315,60 @@ def load_mail_config():
 
 
 def send_otp_email(to_email, otp):
-    config = load_mail_config()
+    api_key = os.getenv("BREVO_API_KEY")
+    sender_email = os.getenv("BREVO_SENDER_EMAIL")
 
-    if config is None:
-        # TEST MODE: no email account set up, so the OTP is printed in this terminal.
-        print(f"\n[TEST MODE] Password reset OTP for {to_email}: {otp}  (valid for 10 minutes)\n", flush=True)
-        return True
-
-    message = EmailMessage()
-    message["Subject"] = "Your AI Project Mentor verification code"
-    message["From"] = f'{config["from_name"]} <{config["username"]}>'
-    message["To"] = to_email
-    message.set_content(
-        f"Your AI Project Mentor OTP is: {otp}\n\n"
-        "It is valid for 10 minutes. Do not share it with anyone.\n"
-        "If you did not request a password reset, you can ignore this email."
-    )
-    try:
-        with smtplib.SMTP(config["smtp_server"], int(config["smtp_port"]), timeout=15) as server:
-            server.starttls(context=ssl.create_default_context())
-            server.login(config["username"], config["app_password"])
-            server.send_message(message)
-        return True
-    except Exception as error:  # the user is not told details; they are printed here
-        print("[EMAIL ERROR] Could not send the OTP email:", error, flush=True)
+    if not api_key or not sender_email:
+        print("[EMAIL ERROR] Brevo environment variables are missing.", flush=True)
         return False
 
+    url = "https://api.brevo.com/v3/smtp/email"
+
+    headers = {
+        "accept": "application/json",
+        "api-key": api_key,
+        "content-type": "application/json"
+    }
+
+    payload = {
+        "sender": {
+            "name": "AI Project Mentor",
+            "email": sender_email
+        },
+        "to": [
+            {
+                "email": to_email
+            }
+        ],
+        "subject": "Your AI Project Mentor verification code",
+        "textContent": (
+            f"Your AI Project Mentor OTP is: {otp}\n\n"
+            "It is valid for 10 minutes. Do not share it with anyone.\n"
+            "If you did not request a password reset, ignore this email."
+        )
+    }
+
+    try:
+        response = requests.post(
+            url,
+            headers=headers,
+            json=payload,
+            timeout=20
+        )
+
+        if response.status_code == 201:
+            print("[EMAIL] OTP email sent successfully.", flush=True)
+            return True
+
+        print(
+            f"[EMAIL ERROR] Brevo returned status {response.status_code}.",
+            flush=True
+        )
+        return False
+
+    except Exception as error:
+        print("[EMAIL ERROR] Could not send OTP email:", error, flush=True)
+        return False
 
 @app.route("/api/forgot/request", methods=["POST"])
 def forgot_request():

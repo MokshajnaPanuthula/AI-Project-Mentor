@@ -2,3 +2,4 @@ Flask
 Flask-cors
 werkzeug
 gunicorn
+requests
