@@ -30,7 +30,7 @@ form.addEventListener("submit", async (event) => {
     showMessage("Logging in...", "");
 
     try {
-        const response = await fetch(API_BASE + "/api/login", {
+        const response = await fetch(API_URL + "/api/login", {
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
