@@ -960,3 +960,32 @@ def delete_project(project_id):
 if __name__ == "__main__":
     # debug=True is fine locally; never use it in production
     app.run(host="127.0.0.1", port=5000, debug=True)
+    
+    
+# Temporary GCC verification endpoint
+
+@app.route("/check-gcc")
+def check_gcc():
+    import shutil
+    import subprocess
+
+    gcc_path = shutil.which("gcc")
+
+    if not gcc_path:
+        return {"gcc": "Not installed"}
+
+    result = subprocess.run(
+        ["gcc", "--version"],
+        capture_output=True,
+        text=True
+    )
+
+    return {
+        "gcc": "Installed",
+        "path": gcc_path,
+        "version": result.stdout.splitlines()[0]
+    }
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
