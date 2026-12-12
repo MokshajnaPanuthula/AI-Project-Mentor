@@ -2,7 +2,7 @@
 // IMPORTANT: open this site at http://127.0.0.1:5500 (not "localhost"),
 // so the login cookie is sent to the backend at http://127.0.0.1:5000.
 
-const API_BASE = "http://127.0.0.1:5000";
+const API_URL = "https://ai-project-mentor-x2tv.onrender.com";
 
 const form = document.getElementById("signupForm");
 const nameInput = document.getElementById("name");
@@ -43,7 +43,7 @@ form.addEventListener("submit", async (event) => {
     showMessage("Creating your account...", "");
 
     try {
-        const response = await fetch(API_BASE + "/api/register", {
+        const response = await fetch(API_URL + "/api/register", {
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },

@@ -1,7 +1,7 @@
 // AI Project Mentor - shared login helpers (used by the home page and the New Project page)
 // Open the site at http://127.0.0.1:5500 (not "localhost") so the login cookie works.
 
-const API_BASE = "http://127.0.0.1:5000";
+const API_BASE = "https://ai-project-mentor-x2tv.onrender.com";
 
 // Sends visitors who are not logged in to the login page.
 // Returns the user's details ({id, name, email}) when logged in.

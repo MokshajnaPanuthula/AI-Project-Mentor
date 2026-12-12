@@ -2,7 +2,7 @@
 // IMPORTANT: open this site at http://127.0.0.1:5500 (not "localhost"),
 // so the login cookie is sent to the backend at http://127.0.0.1:5000.
 
-const API_BASE = "http://127.0.0.1:5000";
+const API_URL = "https://ai-project-mentor-x2tv.onrender.com";
 
 const form = document.getElementById("loginForm");
 const emailInput = document.getElementById("email");
