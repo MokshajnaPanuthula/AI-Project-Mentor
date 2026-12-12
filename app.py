@@ -497,6 +497,51 @@ def forgot_reset():
 
 
 # =====================================================================
+# JDOODLE COMPILER AUTHENTICATION
+# =====================================================================
+
+@app.route("/api/compiler/token", methods=["POST"])
+@login_required
+def compiler_token():
+    client_id = os.environ.get("JDOODLE_CLIENT_ID")
+    client_secret = os.environ.get("JDOODLE_CLIENT_SECRET")
+
+    if not client_id or not client_secret:
+        return jsonify(
+            success=False,
+            message="Compiler credentials are not configured."
+        ), 503
+
+    try:
+        response = requests.post(
+            "https://api.jdoodle.com/v1/auth-token",
+            json={
+                "clientId": client_id,
+                "clientSecret": client_secret
+            },
+            timeout=15
+        )
+
+        if response.status_code != 200:
+            return jsonify(
+                success=False,
+                message="Unable to connect to the compiler service."
+            ), 502
+
+        token = response.text.strip()
+
+        return jsonify(
+            success=True,
+            token=token
+        )
+
+    except requests.RequestException:
+        return jsonify(
+            success=False,
+            message="Compiler service is temporarily unavailable."
+        ), 503
+
+# =====================================================================
 # C CODE RUNNER
 # =====================================================================
 
