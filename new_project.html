@@ -69,7 +69,15 @@
     background-color: #337ab7;
     color: white;
 }
+.new-project .stop-btn {
+    background-color: #dc3545;
+    color: white;
+}
 
+.new-project .stop-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
 /* MAIN WORKSPACE */
 
 .new-project .workspace {
@@ -171,6 +179,7 @@
                 <button class="run-btn" id="runBtn">Run</button>
                 <button class="debug-btn" id="debugBtn">Debug</button>
                 <button class="run-debug-btn" id="runDebugBtn">Run &amp; Debug</button>
+                <button class="stop-btn" id="stopBtn" disabled>Stop</button>
             </div>
         </div>
         <!--main workspace-->

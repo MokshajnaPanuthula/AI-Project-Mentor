@@ -13,6 +13,7 @@ const terminal = document.getElementById("terminalOutput");
 const runBtn = document.getElementById("runBtn");
 const debugBtn = document.getElementById("debugBtn");
 const runDebugBtn = document.getElementById("runDebugBtn");
+const stopBtn = document.getElementById("stopBtn");
 const allButtons = [runBtn, debugBtn, runDebugBtn];
 
 // Which project is open right now (null = not saved yet)
@@ -136,52 +137,383 @@ terminal.addEventListener("click", () => {
     if (liveInput && !String(window.getSelection()).length) liveInput.focus();
 });
 
-async function sendInput(text) {
-    if (!activeRun) return;
-    try {
-        const response = await fetch(RUN_SESSION_URL + "/" + activeRun.id + "/input", {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: text }),
-        });
-        if (response.status === 401) goToLogin();
-        // 409 = the program already finished; the output poller shows the ending
-    } catch (error) {
-        appendChunk("\n[Cannot reach the backend]\n", "#ff6b6b");
+// =====================================================
+// JDOODLE WEBSOCKET COMPILER
+// =====================================================
+
+const JDOODLE_SOCKET_URL = "https://api.jdoodle.com/v1/stomp";
+const JDOODLE_EXECUTE_URL = "/app/execute-ws-api-token";
+const JDOODLE_OUTPUT_QUEUE = "/user/queue/execute-i";
+
+let jdoodleClient = null;
+let jdoodleToken = null;
+let isConnecting = false;
+
+// ---------- Safe JDoodle disconnection ----------
+
+function disconnectJdoodle() {
+
+    const client = jdoodleClient;
+
+    // Clear references first to prevent reuse
+    jdoodleClient = null;
+    jdoodleToken = null;
+
+
+    if (client) {
+
+        try {
+
+            client.disconnect();
+
+        } catch (error) {
+
+            console.error("JDoodle disconnect error:", error);
+
+        }
+
     }
+
+}
+// ---------- Get authentication token ----------
+
+async function getJdoodleToken() {
+
+    const response = await fetch(
+        API_BASE + "/api/compiler/token",
+        {
+            method: "POST",
+            credentials: "include"
+        }
+    );
+
+    if (response.status === 401) {
+        goToLogin();
+        throw new Error("Please log in again.");
+    }
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || !data.token) {
+        throw new Error(
+            data.message || "Could not authenticate with JDoodle."
+        );
+    }
+
+    return data.token;
+}
+
+
+// ---------- Send interactive input ----------
+
+async function sendInput(text) {
+
+    if (!jdoodleClient || !jdoodleToken) {
+        return;
+    }
+
+    try {
+
+        jdoodleClient.send(
+            JDOODLE_EXECUTE_URL,
+            text + "\n",
+            {
+                message_type: "input",
+                token: jdoodleToken
+            }
+        );
+
+    } catch (error) {
+
+        appendChunk(
+            "\nUnable to send input.\n",
+            "#ff6b6b"
+        );
+
+    }
+}
+
+// ---------- Receive JDoodle output ----------
+
+function handleJdoodleMessage(message, run) {
+
+    if (activeRun !== run || run.stopped) {
+        return;
+    }
+
+    const status = Number(message.headers.statusCode);
+
+    // Execution started
+    if (status === 201) {
+
+        appendChunk(
+            "Program started.\n",
+            "#4caf50"
+        );
+
+        return;
+    }
+
+    // Execution finished
+    if (status === 204) {
+    if (message.body) {
+        appendChunk(message.body + "\n");
+    }
+    return;
+}
+
+if (status === 410) {
+    finishRun(run, null, "Program execution ended.");
+    return;
+}
+    // Other output or errors
+    if (message.body) {
+
+        appendChunk(
+            message.body,
+            status === 400 ||
+            status === 401 ||
+            status === 429 ||
+            status >= 500
+                ? "#ff6b6b"
+                : "#ddd"
+        );
+
+        scrollTerminal();
+
+    }
+
+}
+
+
+// ---------- Connect and execute ----------
+
+async function sendToBackend(mode) {
+
+    if (isConnecting) {
+    showToast("Please wait. Compiler is connecting...", "warn");
+    return;
+}
+
+    const code = editor.value;
+
+    if (activeRun) {
+        await stopRun();
+    }
+
+    clearTerminal();
+
+    if (!code.trim()) {
+
+        addText(
+            "Please write some code first.",
+            "#f0ad4e"
+        );
+
+        return;
+    }
+
+    if (
+        typeof SockJS === "undefined" ||
+        typeof webstomp === "undefined"
+    ) {
+
+        addText(
+            "JDoodle libraries are not loaded. Check new_project.html.",
+            "#ff6b6b"
+        );
+
+        return;
+    }
+
+    setButtonsDisabled(true);
+    isConnecting = true;
+
+    addText(
+        "Connecting to JDoodle...",
+        "#999"
+    );
+
+    try {
+
+        // Step 1: Get token from Flask
+
+        jdoodleToken = await getJdoodleToken();
+
+        clearTerminal();
+
+        addText(
+            "Connecting to compiler...",
+            "#999"
+        );
+
+        // Step 2: Create SockJS + STOMP connection
+
+        const socket = new SockJS(
+            JDOODLE_SOCKET_URL
+        );
+
+        jdoodleClient = webstomp.over(
+            socket,
+            {
+                heartbeat: false
+            }
+        );
+
+        // Step 3: Connect
+
+        jdoodleClient.connect(
+
+            {},
+
+            () => {
+
+                const run = {
+                    stopped: false
+                };
+
+                activeRun = run;
+
+                isConnecting = false;
+
+                clearTerminal();
+
+                startLiveTerminal();
+
+                // Step 4: Subscribe to output
+
+                jdoodleClient.subscribe(
+                    JDOODLE_OUTPUT_QUEUE,
+
+                    (message) => {
+
+                        handleJdoodleMessage(
+                            message,
+                            run
+                        );
+
+                    }
+                );
+
+                // Step 5: Execute C program
+
+                const payload = {
+                    script: code,
+                    language: "c",
+                    versionIndex: 0
+                };
+
+                jdoodleClient.send(
+
+                    JDOODLE_EXECUTE_URL,
+
+                    JSON.stringify(payload),
+
+                    {
+                        message_type: "execute",
+                        token: jdoodleToken
+                    }
+
+                );
+
+                showToast(
+                    "Connected to JDoodle!",
+                    "success"
+                );
+                stopBtn.disabled = false;
+
+
+
+            },
+
+            (error) => {
+
+                isConnecting = false;
+                console.error(
+                    "JDoodle connection error:",
+                    error
+                );
+
+                clearTerminal();
+
+                addText(
+                    "Could not connect to JDoodle.\nCheck your internet connection and try again.",
+                    "#ff6b6b"
+                );
+
+                jdoodleClient = null;
+                jdoodleToken = null;
+
+            }
+
+        );
+
+    } catch (error) {
+
+        clearTerminal();
+        isConnecting = false;
+
+        addText(
+            error.message || "Compiler connection failed.",
+            "#ff6b6b"
+        );
+
+        jdoodleClient = null;
+        jdoodleToken = null;
+
+        setButtonsDisabled(false);
+
+    }
+
 }
 
 async function stopRun() {
-    if (!activeRun) return;
-    appendChunk("^C\n", "#f0ad4e");
-    try {
-        await fetch(RUN_SESSION_URL + "/" + activeRun.id + "/stop", {
-            method: "POST",
-            credentials: "include",
-        });
-    } catch (error) {
-        // the idle timeout on the server will stop it anyway
-    }
-}
 
+    if (!activeRun) return;
+
+    const run = activeRun;
+
+    // Prevent additional output from the old execution
+    run.stopped = true;
+
+    // Display Ctrl+C in terminal
+    appendChunk("^C\n", "#f0ad4e");
+
+    // Finish execution and clean up connection
+    finishRun(run, null, "Execution stopped.");
+
+}
 // Ends the live area: removes the input box and prints how the program finished
 function finishRun(run, exitCode, note) {
     if (activeRun !== run) return;
+
     if (liveInput) {
         liveInput.remove();
         liveInput = null;
     }
-    if (liveBox && liveBox.lastChild && !liveBox.lastChild.textContent.endsWith("\n")) {
+
+    if (
+        liveBox &&
+        liveBox.lastChild &&
+        !liveBox.lastChild.textContent.endsWith("\n")
+    ) {
         appendChunk("\n");
     }
+
     if (note) {
         appendChunk(note + "\n", "#ff6b6b");
     } else if (exitCode !== null && exitCode !== undefined) {
-        appendChunk("Program exited with code " + exitCode + "\n", exitCode === 0 ? "#4caf50" : "#ff6b6b");
+        appendChunk(
+            "Program exited with code " + exitCode + "\n",
+            exitCode === 0 ? "#4caf50" : "#ff6b6b"
+        );
     }
+
     scrollTerminal();
     activeRun = null;
+    isConnecting = false;
+    setButtonsDisabled(false);
+    disconnectJdoodle();
 }
 
 // Asks the backend for new output again and again until the program ends
@@ -224,51 +556,6 @@ async function pollRun(run) {
 // ---------- Run / Debug ----------
 
 // mode: "run" | "check" | "run_check"
-async function sendToBackend(mode) {
-    const code = editor.value;
-
-    // A new run replaces the old one
-    if (activeRun) {
-        activeRun.stopped = true;
-        activeRun = null;
-    }
-
-    clearTerminal();
-    if (!code.trim()) {
-        addText("Please write some code first.", "#f0ad4e");
-        return;
-    }
-
-    addText("Working...", "#999");
-    setButtonsDisabled(true);
-
-    try {
-        const response = await fetch(RUN_URL, {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ language: "c", code: code, mode: mode }),
-        });
-
-        if (response.status === 401) {
-            goToLogin();
-            return;
-        }
-
-        const data = await response.json();
-        clearTerminal();
-        showResult(data, mode);
-    } catch (error) {
-        clearTerminal();
-        addText(
-            "Cannot reach the backend.\nMake sure app.py is running (python app.py) and that the address is " +
-                RUN_URL,
-            "#ff6b6b"
-        );
-    } finally {
-        setButtonsDisabled(false);
-    }
-}
 
 function showResult(data, mode) {
     // Compile errors
@@ -437,6 +724,7 @@ async function loadProjectFromUrl() {
 runBtn.addEventListener("click", () => sendToBackend("run"));
 debugBtn.addEventListener("click", () => sendToBackend("check"));
 runDebugBtn.addEventListener("click", () => sendToBackend("run_check"));
+stopBtn.addEventListener("click", stopRun);
 
 // Ctrl+S (or Cmd+S on Mac) saves the project instead of the browser's "Save page" window
 document.addEventListener("keydown", (event) => {
