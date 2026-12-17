@@ -1,212 +1,631 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>project workspace</title>
-        <style>
 
-/* NEW PROJECT WORKSPACE */
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-.new-project {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background-color: #f4f1f5;
-}
+    <title>AI Project Mentor - Workspace</title>
 
-/* TOP BAR */
+    <style>
 
-.new-project .top-bar {
-    height: 65px;
-    background-color: #252525;
-    color: white;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    display: flex;
+        /* MAIN PAGE */
+
+        body.new-project {
+            min-height: 100vh;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #0B1020;
+            color: #F8FAFC;
+            overflow: hidden;
+        }
+
+        /* BACKGROUND GLOW */
+
+        .new-project::before {
+            content: "";
+            position: fixed;
+            width: 350px;
+            height: 350px;
+            background: #7C3AED;
+            filter: blur(130px);
+            opacity: 0.15;
+            top: -150px;
+            left: -100px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* TOP BAR */
+
+        .new-project .top-bar {
+            min-height: 75px;
+            padding: 12px 25px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+
+            background: rgba(17, 24, 39, 0.95);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .new-project .top-bar h2 {
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+
+            background: linear-gradient(90deg, #A78BFA, #38BDF8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* TOP BUTTONS */
+
+        .new-project .buttons {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .new-project .buttons button {
+            min-width: 85px;
+            padding: 10px 17px;
+
+            border: 1px solid transparent;
+            border-radius: 9px;
+
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 650;
+
+            color: white;
+
+            transition: 0.25s ease;
+        }
+
+        .new-project .buttons button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.15);
+        }
+
+        .new-project .buttons button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* RUN BUTTON */
+
+        .new-project .run-btn {
+            background: linear-gradient(135deg, #16A34A, #22C55E);
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.15);
+        }
+
+        /* DEBUG BUTTON */
+
+        .new-project .debug-btn {
+            background: linear-gradient(135deg, #D97706, #F59E0B);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15);
+        }
+
+        /* RUN AND DEBUG BUTTON */
+
+        .new-project .run-debug-btn {
+            background: linear-gradient(135deg, #2563EB, #38BDF8);
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.15);
+        }
+
+        /* STOP BUTTON */
+
+        .new-project .stop-btn {
+            background: linear-gradient(135deg, #DC2626, #F43F5E);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.15);
+        }
+
+        /* MAIN WORKSPACE */
+
+        .new-project .workspace {
+            height: calc(100vh - 75px);
+            padding: 18px;
+
+            display: flex;
+            gap: 18px;
+        }
+
+        /* COMMON PANELS */
+
+        .new-project .code-section,
+        .new-project .terminal-section {
+            min-width: 0;
+            min-height: 0;
+
+            display: flex;
+            flex-direction: column;
+
+            overflow: hidden;
+
+            background: rgba(23, 32, 51, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 14px;
+
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* CODE EDITOR PANEL */
+
+        .new-project .code-section {
+            flex: 1.7;
+        }
+
+        .new-project .editor-header {
+            min-height: 48px;
+            padding: 12px 18px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            background: #172033;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .new-project .editor-header h3 {
+            font-size: 14px;
+            font-weight: 650;
+            color: #E2E8F0;
+        }
+
+        /* EDITOR STATUS DOT */
+
+        .new-project .editor-header h3::before {
+            content: "";
+            display: inline-block;
+
+            width: 8px;
+            height: 8px;
+            margin-right: 10px;
+
+            border-radius: 50%;
+            background: #A78BFA;
+            box-shadow: 0 0 10px #8B5CF6;
+        }
+
+        .new-project .code-editor {
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+
+            padding: 20px;
+
+            background: #0D1424;
+            color: #E2E8F0;
+
+            border: none;
+            outline: none;
+            resize: none;
+
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 15px;
+            line-height: 1.7;
+
+            tab-size: 4;
+            caret-color: #A78BFA;
+        }
+
+        .new-project .code-editor::placeholder {
+            color: #64748B;
+        }
+
+        .new-project .code-editor:focus {
+            outline: none;
+        }
+
+        /* TERMINAL PANEL */
+
+        .new-project .terminal-section {
+            flex: 1;
+        }
+
+        .new-project .terminal-header {
+            min-height: 48px;
+            padding: 12px 18px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            background: #172033;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .new-project .terminal-header h3 {
+            font-size: 14px;
+            font-weight: 650;
+            color: #E2E8F0;
+        }
+
+        .new-project .terminal-header h3::before {
+            content: "";
+            display: inline-block;
+
+            width: 8px;
+            height: 8px;
+            margin-right: 10px;
+
+            border-radius: 50%;
+            background: #38BDF8;
+            box-shadow: 0 0 10px #38BDF8;
+        }
+
+        /* TERMINAL OUTPUT */
+
+        .new-project .terminal {
+            flex: 1;
+            min-height: 0;
+
+            padding: 20px;
+
+            background: #080D18;
+            color: #CBD5E1;
+
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.7;
+
+            overflow-y: auto;
+            overflow-x: auto;
+
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .new-project .terminal-line {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .new-project .terminal-symbol {
+            color: #4ADE80;
+        }
+
+        /* SCROLLBAR */
+
+        .new-project .terminal::-webkit-scrollbar,
+        .new-project .code-editor::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+
+        .new-project .terminal::-webkit-scrollbar-thumb,
+        .new-project .code-editor::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+
+        .new-project .terminal::-webkit-scrollbar-track,
+        .new-project .code-editor::-webkit-scrollbar-track {
+            background: #0B1020;
+        }
+
+        /* TABLET RESPONSIVENESS */
+
+        @media (max-width: 900px) {
+
+            .new-project .top-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+
+            .new-project .top-bar h2 {
+                text-align: center;
+            }
+
+            .new-project .buttons {
+                justify-content: center;
+            }
+
+            .new-project .workspace {
+                height: auto;
+                min-height: calc(100vh - 130px);
+                flex-direction: column;
+            }
+
+            .new-project .code-section {
+                flex: none;
+                height: 55vh;
+            }
+
+            .new-project .terminal-section {
+                flex: none;
+                height: 35vh;
+            }
+
+        }
+
+        /* MOBILE RESPONSIVENESS */
+
+        @media (max-width: 600px) {
+
+            body.new-project {
+                overflow: auto;
+            }
+
+            .new-project .top-bar {
+                padding: 15px 12px;
+                gap: 15px;
+            }
+
+            .new-project .top-bar h2 {
+                font-size: 18px;
+            }
+
+            .new-project .buttons {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                width: 100%;
+            }
+
+            .new-project .buttons button {
+                width: 100%;
+                min-width: 0;
+                padding: 11px 5px;
+                font-size: 12px;
+            }
+
+            .new-project .workspace {
+                padding: 12px;
+                gap: 14px;
+                min-height: auto;
+            }
+
+            .new-project .code-section {
+                height: 55vh;
+                min-height: 300px;
+            }
+
+            .new-project .terminal-section {
+                height: 35vh;
+                min-height: 220px;
+            }
+
+            .new-project .editor-header,
+            .new-project .terminal-header {
+                min-height: 43px;
+                padding: 10px 13px;
+            }
+
+            .new-project .code-editor {
+                padding: 13px;
+                font-size: 13px;
+            }
+
+            .new-project .terminal {
+                padding: 13px;
+                font-size: 12px;
+            }
+
+        }
+
+        /* SAVE PROJECT MODAL */
+
+.save-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    justify-content: center;
     align-items: center;
-    justify-content: space-between;
-
-    padding: 0 20px;
+    padding: 20px;
 }
 
-.new-project .top-bar h2 {
-    margin: 0;
-    font-size: 22px;
-}
-
-/* TOP BUTTONS */
-
-.new-project .buttons {
+.save-modal.active {
     display: flex;
-    gap: 10px;
 }
 
-.new-project .buttons button {
-    padding: 10px 16px;
-
-    border: none;
-    border-radius: 5px;
-
-    cursor: pointer;
-    font-size: 14px;
-}
-
-.new-project .buttons button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.new-project .run-btn {
-    background-color: #4caf50;
-    color: white;
-}
-
-.new-project .debug-btn {
-    background-color: #f0ad4e;
-    color: white;
-}
-
-.new-project .run-debug-btn {
-    background-color: #337ab7;
-    color: white;
-}
-.new-project .stop-btn {
-    background-color: #dc3545;
-    color: white;
-}
-
-.new-project .stop-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-/* MAIN WORKSPACE */
-
-.new-project .workspace {
-    height: calc(100vh - 65px);
-
-    display: flex;
-    flex-direction: column;
-}
-
-/* CODE EDITOR */
-
-.new-project .code-section {
-    height: 65%;
-    padding: 15px 15px 5px 15px;
-}
-
-.new-project .editor-header {
-    background-color: #252525;
-    color: white;
-
-    padding: 10px 15px;
-}
-
-.new-project .editor-header h3 {
-    margin: 0;
-}
-
-.new-project .code-editor {
+.save-modal-content {
     width: 100%;
-    height: calc(100% - 43px);
+    max-width: 420px;
+    padding: 30px;
+    background: #172033;
+    border: 1px solid #8B5CF6;
+    border-radius: 18px;
+    box-shadow: 0 0 30px rgba(139, 92, 246, 0.25);
+    color: #F8FAFC;
+    text-align: center;
+}
 
-    background-color: #1e1e1e;
+.save-modal-content h2 {
+    margin-bottom: 12px;
+    color: #A78BFA;
+}
+
+.save-modal-content p {
+    color: #94A3B8;
+    margin-bottom: 18px;
+}
+
+.save-modal-content input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #293449;
+    border-radius: 9px;
+    background: #0B1020;
     color: white;
-
-    border: none;
     outline: none;
-
-    padding: 15px;
     box-sizing: border-box;
-
-    resize: none;
-
-    font-family: Consolas, monospace;
-    font-size: 15px;
-    line-height: 1.5;
 }
 
-/* OUTPUT TERMINAL */
-
-.new-project .terminal-section {
-    height: 35%;
-    padding: 5px 15px 15px 15px;
+.save-modal-content input:focus {
+    border-color: #8B5CF6;
 }
 
-.new-project .terminal-header {
-    background-color: #252525;
-    color: white;
-
-    padding: 10px 15px;
-}
-
-.new-project .terminal-header h3 {
-    margin: 0;
-}
-
-.new-project .terminal {
-    height: calc(100% - 43px);
-
-    background-color: #111;
-    color: #ddd;
-
-    padding: 15px;
-    box-sizing: border-box;
-
-    font-family: Consolas, monospace;
-    font-size: 14px;
-
-    overflow-y: auto;
-}
-
-.new-project .terminal-line {
+.save-modal-buttons {
     display: flex;
-    gap: 10px;
+    gap: 12px;
+    margin-top: 20px;
 }
 
-.new-project .terminal-symbol {
-    color: #4caf50;
-}
-.new-project {
-    background-color: rgb(113, 113, 203) !important;
+.save-modal-buttons button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
 }
 
-        </style>
-    </head>
-    <body class="new-project">
-        <div class="top-bar">
-            <h2>AI-Project Mentor Workspace</h2>
-            <div class="buttons">
-                <button class="run-btn" id="runBtn">Run</button>
-                <button class="debug-btn" id="debugBtn">Debug</button>
-                <button class="run-debug-btn" id="runDebugBtn">Run &amp; Debug</button>
-                <button class="stop-btn" id="stopBtn" disabled>Stop</button>
-            </div>
+#cancelSaveBtn {
+    background: #293449;
+    color: white;
+}
+
+#confirmSaveBtn {
+    background: linear-gradient(135deg, #8B5CF6, #38BDF8);
+    color: white;
+}
+
+#saveModalMessage {
+    color: #ff6b6b;
+    font-size: 13px;
+    margin: 10px 0 0;
+}
+
+    </style>
+</head>
+
+<body class="new-project">
+
+    <!-- TOP BAR -->
+
+    <div class="top-bar">
+
+        <h2>AI Project Mentor Workspace</h2>
+
+        <!-- EXECUTION BUTTONS -->
+
+        <div class="buttons">
+
+            <button class="run-btn" id="runBtn">
+                ▶ Run
+            </button>
+
+            <button class="debug-btn" id="debugBtn">
+                🐞 Debug
+            </button>
+
+            <button class="run-debug-btn" id="runDebugBtn">
+                Run &amp; Debug
+            </button>
+
+            <button class="stop-btn" id="stopBtn" disabled>
+                ■ Stop
+            </button>
+
         </div>
-        <!--main workspace-->
-        <div class="workspace">
-            <!--code-editor-->
-            <div class="code-section">
-                <div class="editor-header">
-                    <h3>Code Editor</h3>
-                </div>
-                <textarea class="code-editor" id="codeEditor" placeholder="Write your code here..."></textarea>
+
+    </div>
+
+
+    <!-- MAIN WORKSPACE -->
+
+    <div class="workspace">
+
+        <!-- CODE EDITOR -->
+
+        <div class="code-section">
+
+            <div class="editor-header">
+
+                <h3>Code Editor</h3>
+
             </div>
-            <!--output terminal-->
-            <div class="terminal-section">
-                <div class="terminal-header">
-                    <h3>Output Terminal</h3>
-                </div>
-                <div class="terminal" id="terminalOutput">
-                    <div class="terminal-line">
-                        <span class="terminal-symbol"></span>
-                        <span>program output will appear here...</span>
-                    </div>
-                </div>
-            </div>
+
+            <textarea
+                class="code-editor"
+                id="codeEditor"
+                placeholder="Write your C code here..."></textarea>
+
         </div>
-        <script src="auth.js"></script>
-        <script src="https://api.jdoodle.com/js/sockjs.js"></script>
-        <script src="https://api.jdoodle.com/js/webstomp.js"></script>
-        <script src="new_project.js"></script>
-    </body>
+
+
+        <!-- OUTPUT TERMINAL -->
+
+        <div class="terminal-section">
+
+            <div class="terminal-header">
+
+                <h3>Output Terminal</h3>
+
+            </div>
+
+            <div class="terminal" id="terminalOutput">
+
+                <div class="terminal-line">
+
+                    <span class="terminal-symbol"></span>
+
+                    <span>Program output will appear here...</span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- EXISTING SCRIPTS - DO NOT CHANGE -->
+
+    <script src="auth.js"></script>
+
+    <script src="https://api.jdoodle.com/js/sockjs.js"></script>
+
+    <script src="https://api.jdoodle.com/js/webstomp.js"></script>
+
+    <script src="new_project.js"></script>
+
+    <!-- SAVE PROJECT MODAL -->
+<div class="save-modal" id="saveModal">
+    <div class="save-modal-content">
+
+        <h2>Save Project</h2>
+        <p>Enter a name for your project</p>
+
+        <input
+            type="text"
+            id="projectNameInput"
+            placeholder="Enter project name"
+            maxlength="100"
+        >
+
+        <p id="saveModalMessage"></p>
+
+        <div class="save-modal-buttons">
+            <button id="cancelSaveBtn">Cancel</button>
+            <button id="confirmSaveBtn">Save Project</button>
+        </div>
+
+    </div>
+</div>
+
+</body>
+
 </html>

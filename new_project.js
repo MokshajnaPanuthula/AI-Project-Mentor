@@ -601,18 +601,52 @@ function setCurrentProject(id, name) {
 }
 
 function askProjectName() {
-    const answer = window.prompt("Enter a name for your project:", "My Project");
-    if (answer === null) return null; // Cancel
-    const name = answer.trim();
-    if (!name) {
-        showToast("Project name cannot be empty.", "warn");
-        return null;
-    }
-    if (name.length > 100) {
-        showToast("Project name is too long (max 100 characters).", "warn");
-        return null;
-    }
-    return name;
+    return new Promise((resolve) => {
+        const modal = document.getElementById("saveModal");
+        const input = document.getElementById("projectNameInput");
+        const saveBtn = document.getElementById("confirmSaveBtn");
+        const cancelBtn = document.getElementById("cancelSaveBtn");
+        const message = document.getElementById("saveModalMessage");
+
+        input.value = "My Project";
+        message.textContent = "";
+
+        modal.classList.add("active");
+        input.focus();
+        input.select();
+
+        function closeModal(value) {
+            modal.classList.remove("active");
+
+            saveBtn.removeEventListener("click", handleSave);
+            cancelBtn.removeEventListener("click", handleCancel);
+
+            resolve(value);
+        }
+
+        function handleSave() {
+            const name = input.value.trim();
+
+            if (!name) {
+                message.textContent = "Project name cannot be empty.";
+                return;
+            }
+
+            if (name.length > 100) {
+                message.textContent = "Project name cannot exceed 100 characters.";
+                return;
+            }
+
+            closeModal(name);
+        }
+
+        function handleCancel() {
+            closeModal(null);
+        }
+
+        saveBtn.addEventListener("click", handleSave);
+        cancelBtn.addEventListener("click", handleCancel);
+    });
 }
 
 // Saves new code into a project that already exists.

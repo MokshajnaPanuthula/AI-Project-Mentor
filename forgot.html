@@ -1,215 +1,779 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>forgot-password</title>
-        <style>
-            body {
-    background-image: url("background image1.jpg");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <title>AI Project Mentor | Forgot Password</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+
+/* ==============================
+   GLOBAL STYLES
+================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
-fieldset
-{
+
+body {
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    background: #0B1020;
+    color: #F8FAFC;
+
     display: flex;
-    width: 400px;
-    height: 300px;
-    align-items: center;
-    flex-direction: column;
-    border-radius: 50px;
-    margin-top: 150px;
-    border-width: 5px;
-}
-.flex-content
-{
-    display: flex;
-    flex-direction: column;
     justify-content: center;
     align-items: center;
-    margin-top: -100px;
-    margin-left: -300px;
 
+    overflow-x: hidden;
+    position: relative;
 }
-.content {
-    display: flex;
-    flex-direction: column;
-    border-top: 50px;
-    height: 50px;
-    input {
-        height: 30px;
+
+/* ==============================
+   ANIMATED BACKGROUND
+================================ */
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    width: 450px;
+    height: 450px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.35;
+    z-index: -1;
+
+    animation: floating 9s ease-in-out infinite alternate;
+}
+
+body::before {
+    background: #7C3AED;
+    top: -150px;
+    left: -120px;
+}
+
+body::after {
+    background: #0284C7;
+    bottom: -150px;
+    right: -100px;
+    animation-delay: 2s;
+}
+
+@keyframes floating {
+    from {
+        transform: translate(0, 0);
+    }
+
+    to {
+        transform: translate(80px, 50px);
     }
 }
 
-input {
-    padding-left: 7px;
-    padding: 7px;
-    border: 2px;
-    border-radius: 10px;
-    
+/* Decorative circles */
 
+.bg-circle {
+    position: fixed;
+    border-radius: 50%;
+    border: 1px solid rgba(139, 92, 246, 0.15);
+    pointer-events: none;
+    z-index: -1;
 }
-label {
-    margin-bottom: 5px;
-    margin-top: 50px;
-    font-weight: 550;
-    font-size: larger;
+
+.circle-one {
+    width: 250px;
+    height: 250px;
+    top: 12%;
+    right: 12%;
 }
-.genotp
-{
+
+.circle-two {
+    width: 150px;
+    height: 150px;
+    bottom: 12%;
+    left: 10%;
+}
+
+/* ==============================
+   MAIN CONTAINER
+================================ */
+
+.container {
+    width: 100%;
+    max-width: 480px;
+    padding: 20px;
+
+    animation: slideUp 0.9s ease;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==============================
+   PROJECT TITLE
+================================ */
+
+.title {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.title h2 {
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: 1px;
+
+    background: linear-gradient(
+        90deg,
+        #A78BFA,
+        #38BDF8
+    );
+
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.title p {
+    color: #94A3B8;
+    font-size: 13px;
+    margin-top: 9px;
+}
+
+/* ==============================
+   GLASS CARD
+================================ */
+
+.field {
+    width: 100%;
+    min-height: 0;
+
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    width: 170px;
-    height: 30px;
-    margin-top: 80px;
+    align-items: center;
+
+    padding: 40px;
+
+    background: rgba(23, 32, 51, 0.75);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    border: 1px solid rgba(139, 92, 246, 0.3);
+
+    border-radius: 25px;
+
+    box-shadow:
+        0 15px 50px rgba(0, 0, 0, 0.4),
+        0 0 25px rgba(139, 92, 246, 0.08);
+
+    transition: 0.4s ease;
+}
+
+.field:hover {
+    border-color: rgba(139, 92, 246, 0.65);
+
+    box-shadow:
+        0 15px 50px rgba(0, 0, 0, 0.4),
+        0 0 35px rgba(139, 92, 246, 0.15);
+}
+
+/* ==============================
+   HEADING
+================================ */
+
+.header {
+    text-align: center;
     margin-bottom: 25px;
-
 }
-button {
-    height: 50px;
-    width: 180px;
-    margin-left: -5px;
+
+.header h3 {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 1px;
+
+    background: linear-gradient(
+        90deg,
+        #A78BFA,
+        #38BDF8
+    );
+
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.header p {
+    color: #94A3B8;
+    font-size: 13px;
+    margin-top: 10px;
+    line-height: 1.6;
+}
+
+/* ==============================
+   INPUT FIELDS
+================================ */
+
+.content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+label {
+    color: #CBD5E1;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+input {
+    width: 100%;
+    height: 48px;
+
+    padding: 0 15px;
+
+    color: #F8FAFC;
+    font-size: 14px;
+    font-family: inherit;
+
+    background: rgba(11, 16, 32, 0.75);
+
+    border: 1px solid #293449;
     border-radius: 10px;
-    border-right: 10px;
-    padding-left: 6px;
-    cursor: pointer;
 
+    outline: none;
 
+    transition: all 0.3s ease;
 }
-.verify button {
-    height: 30px;
-    width: 60px;
+
+input::placeholder {
+    color: #64748B;
 }
-input:disabled,
-button:disabled {
-    opacity: 0.6;
+
+input:focus {
+    border-color: #8B5CF6;
+
+    box-shadow:
+        0 0 0 3px rgba(139, 92, 246, 0.15),
+        0 0 15px rgba(139, 92, 246, 0.15);
+}
+
+input:disabled {
+    opacity: 0.55;
     cursor: not-allowed;
 }
 
-/* Message line under the box */
-#message {
-    width: 400px;
-    margin-top: 15px;
-    text-align: center;
-    font-weight: bold;
-    min-height: 20px;
-}
-#message.error {
-    color: #c0392b;
-}
-#message.success {
-    color: #1e8449;
-}
-.back-link {
-    margin-top: 10px;
+/* ==============================
+   BUTTONS
+================================ */
+
+.genotp {
+    width: 100%;
+    margin-bottom: 22px;
 }
 
-/* New-password dialog box */
+button {
+    width: 100%;
+    height: 46px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: linear-gradient(
+        135deg,
+        #7C3AED,
+        #2563EB
+    );
+
+    color: white;
+
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 5px 20px rgba(124, 58, 237, 0.3);
+
+    transition: all 0.3s ease;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 8px 25px rgba(124, 58, 237, 0.5);
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Verify button */
+
+.verify {
+    width: 100%;
+    margin-top: 0;
+}
+
+/* ==============================
+   MESSAGE
+================================ */
+
+#message {
+    width: 100%;
+    min-height: 20px;
+
+    margin-top: 18px;
+
+    text-align: center;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+#message.error,
+#modalMessage.error {
+    color: #F87171;
+}
+
+#message.success,
+#modalMessage.success {
+    color: #4ADE80;
+}
+
+/* ==============================
+   BACK LINK
+================================ */
+
+.back-link {
+    margin-top: 22px;
+    text-align: center;
+}
+
+.back-link a {
+    color: #A78BFA;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+
+    transition: 0.3s ease;
+}
+
+.back-link a:hover {
+    color: #38BDF8;
+}
+
+/* ==============================
+   PASSWORD RESET MODAL
+================================ */
+
 .modal {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.6);
+    inset: 0;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.75);
+
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
     z-index: 100;
+
+    animation: fadeIn 0.3s ease;
 }
+
 .modal[hidden] {
     display: none;
 }
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
 .modal-box {
-    background: white;
-    width: 340px;
-    padding: 25px 30px;
-    border-radius: 20px;
+    width: 100%;
+    max-width: 390px;
+
+    padding: 35px 30px;
+
     display: flex;
     flex-direction: column;
+
+    background: rgba(23, 32, 51, 0.97);
+
+    border: 1px solid rgba(139, 92, 246, 0.4);
+
+    border-radius: 22px;
+
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.6),
+        0 0 30px rgba(139, 92, 246, 0.15);
 }
+
 .modal-box h3 {
-    margin: 0 0 5px 0;
+    font-size: 23px;
     text-align: center;
+    margin-bottom: 10px;
+
+    background: linear-gradient(
+        90deg,
+        #A78BFA,
+        #38BDF8
+    );
+
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
+
+.modal-box p {
+    color: #94A3B8;
+    font-size: 13px;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
 .modal-box label {
     margin-top: 15px;
-    margin-bottom: 5px;
-    font-size: medium;
 }
+
 .modal-box input {
-    height: 36px;
-    border: 1px solid #999;
+    margin-bottom: 5px;
 }
+
+/* Modal messages */
+
 #modalMessage {
     min-height: 20px;
-    margin-top: 12px;
+    margin-top: 15px;
+
     text-align: center;
-    font-weight: bold;
-    font-size: 14px;
+
+    font-size: 13px;
+    font-weight: 600;
 }
-#modalMessage.error {
-    color: #c0392b;
-}
-#modalMessage.success {
-    color: #1e8449;
-}
+
+/* Modal buttons */
+
 .modal-buttons {
     display: flex;
-    justify-content: space-between;
-    margin-top: 10px;
+    gap: 12px;
+    margin-top: 15px;
 }
+
 .modal-buttons button {
-    height: 40px;
-    width: 120px;
-    margin-left: 0;
+    width: 50%;
+    height: 43px;
 }
 
+#btnCancel {
+    background: #293449;
+    box-shadow: none;
+}
 
-        </style>
-       
-    </head>
-    <body>
-        <div class="flex-content">
-            <fieldset>
-                <div class="content">
-                    <label for="email">Email:</label>
-                    <input id="email" type="email" placeholder="enter email" autocomplete="email">
-                    </div>
-                <div class="genotp">
-                    <button type="button" id="btnGenerate">Generate OTP</button>
-                </div>
-                <div class="content">
-                    <input id="otp" type="text" inputmode="numeric" maxlength="6" placeholder="enter OTP" autocomplete="one-time-code" disabled>
-                </div>
-                <div class="verify">
-                    <button type="button" id="btnVerify" disabled>verify</button>
-                </div>
-            </fieldset>
-            <div id="message"></div>
-            <div class="back-link"><a href="login.html">Back to login</a></div>
+#btnCancel:hover:not(:disabled) {
+    background: #37465F;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 600px) {
+
+    .container {
+        max-width: 430px;
+        padding: 15px;
+    }
+
+    .field {
+        padding: 30px 25px;
+        border-radius: 20px;
+    }
+
+    .title h2 {
+        font-size: 25px;
+    }
+
+    .header h3 {
+        font-size: 22px;
+    }
+
+    .circle-one {
+        right: -100px;
+    }
+
+    .circle-two {
+        left: -80px;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .field {
+        padding: 25px 18px;
+    }
+
+    .title h2 {
+        font-size: 22px;
+    }
+
+    .modal-box {
+        padding: 25px 20px;
+    }
+
+    .modal-buttons {
+        gap: 8px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Background Decorations -->
+
+    <div class="bg-circle circle-one"></div>
+    <div class="bg-circle circle-two"></div>
+
+
+    <!-- Main Container -->
+
+    <div class="container">
+
+        <!-- Project Title -->
+
+        <div class="title">
+
+            <h2>AI Project Mentor</h2>
+
+            <p>Secure your account and get back to building</p>
+
         </div>
 
-        <!-- Opens after the OTP is verified -->
-        <div class="modal" id="resetModal" hidden>
-            <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-                <h3 id="modalTitle">Set a new password</h3>
-                <label for="newPass">New password:</label>
-                <input id="newPass" type="password" placeholder="enter new password" autocomplete="new-password">
-                <label for="newPass2">Re-enter password:</label>
-                <input id="newPass2" type="password" placeholder="re-enter password" autocomplete="new-password">
-                <div id="modalMessage"></div>
-                <div class="modal-buttons">
-                    <button type="button" id="btnCancel">Cancel</button>
-                    <button type="button" id="btnReset">Login</button>
-                </div>
+
+        <!-- Forgot Password Card -->
+
+        <fieldset class="field">
+
+            <div class="header">
+
+                <h3>RESET PASSWORD</h3>
+
+                <p>
+                    Verify your email address using a one-time password
+                    to create a new password.
+                </p>
+
             </div>
+
+
+            <!-- Email Input -->
+
+            <div class="content">
+
+                <label for="email">Email Address</label>
+
+                <input
+                    id="email"
+                    type="email"
+                    placeholder="Enter your registered email"
+                    autocomplete="email"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Generate OTP -->
+
+            <div class="genotp">
+
+                <button type="button" id="btnGenerate">
+                    Generate OTP
+                </button>
+
+            </div>
+
+
+            <!-- OTP Input -->
+
+            <div class="content">
+
+                <label for="otp">Verification Code</label>
+
+                <input
+                    id="otp"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="6"
+                    placeholder="Enter 6-digit OTP"
+                    autocomplete="one-time-code"
+                    disabled
+                >
+
+            </div>
+
+
+            <!-- Verify OTP -->
+
+            <div class="verify">
+
+                <button type="button" id="btnVerify" disabled>
+                    Verify OTP
+                </button>
+
+            </div>
+
+
+            <!-- Messages -->
+
+            <div id="message" aria-live="polite"></div>
+
+
+            <!-- Back to Login -->
+
+            <div class="back-link">
+
+                <a href="login.html">
+                    ← Back to Login
+                </a>
+
+            </div>
+
+        </fieldset>
+
+    </div>
+
+
+    <!-- PASSWORD RESET MODAL -->
+
+    <div class="modal" id="resetModal" hidden>
+
+        <div
+            class="modal-box"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalTitle"
+        >
+
+            <h3 id="modalTitle">
+                Set a New Password
+            </h3>
+
+            <p>
+                Create a strong password for your account.
+            </p>
+
+
+            <!-- New Password -->
+
+            <label for="newPass">
+                New Password
+            </label>
+
+            <input
+                id="newPass"
+                type="password"
+                placeholder="Enter new password"
+                autocomplete="new-password"
+            >
+
+
+            <!-- Confirm Password -->
+
+            <label for="newPass2">
+                Confirm Password
+            </label>
+
+            <input
+                id="newPass2"
+                type="password"
+                placeholder="Re-enter new password"
+                autocomplete="new-password"
+            >
+
+
+            <!-- Modal Message -->
+
+            <div id="modalMessage" aria-live="polite"></div>
+
+
+            <!-- Modal Buttons -->
+
+            <div class="modal-buttons">
+
+                <button type="button" id="btnCancel">
+                    Cancel
+                </button>
+
+                <button type="button" id="btnReset">
+                    Save Password
+                </button>
+
+            </div>
+
         </div>
 
-        <script src="forgot.js"></script>
-    </body>
+    </div>
+
+
+    <!-- Existing Forgot Password JavaScript -->
+
+    <script src="forgot.js"></script>
+
+</body>
+
 </html>

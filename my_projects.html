@@ -1,119 +1,496 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>My Projects - AI Project Mentor</title>
 
     <style>
-        body {
-            font-family: Arial, sans-serif;
+
+        * {
             margin: 0;
-            padding: 25px;
-            background: #f4f6fb;
-        }
-
-        .back-btn {
-            padding: 10px 18px;
-            border: none;
-            border-radius: 8px;
-            background: #e0e7ff;
-            cursor: pointer;
-        }
-
-        h1 {
-            color: #252b48;
-            margin-top: 25px;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-size: xx-large;
-        }
-
-        .search {
-            width: 100%;
-            max-width: 450px;
-            padding: 13px;
-            margin: 15px 0 25px;
-            border: 1px solid #ccc;
-            border-radius: 10px;
+            padding: 0;
             box-sizing: border-box;
         }
 
-        .projects {
-            display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
+        /* MAIN PAGE */
+
+        body {
+            min-height: 100vh;
+            padding: 30px 5%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0B1020;
+            color: #F8FAFC;
+            overflow-x: hidden;
+            position: relative;
         }
 
-        .project-card {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px #00000010;
+        /* BACKGROUND GLOW */
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.2;
+            z-index: -1;
+            pointer-events: none;
         }
 
-        .project-card h3 {
-            color: #3730a3;
-            word-break: break-word;
+        body::before {
+            background: #7C3AED;
+            top: -120px;
+            left: -100px;
         }
 
-        .project-card p {
-            color: #666;
+        body::after {
+            background: #0284C7;
+            bottom: -150px;
+            right: -100px;
+        }
+
+        /* BACK BUTTON */
+
+        .back-btn {
+            padding: 10px 18px;
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            border-radius: 9px;
+
+            background: rgba(139, 92, 246, 0.15);
+            color: #C4B5FD;
+
             font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+
+            transition: 0.3s ease;
         }
 
-        .open-btn {
-            background: #4f46e5;
-            color: white;
-            padding: 9px 15px;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
+        .back-btn:hover {
+            background: rgba(139, 92, 246, 0.3);
+            transform: translateX(-3px);
         }
 
-        .delete-btn {
-            background: #fee2e2;
-            color: #b91c1c;
-            padding: 9px 15px;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-            margin-left: 8px;
+        /* PAGE HEADING */
+
+        h1 {
+            margin-top: 40px;
+            margin-bottom: 10px;
+
+            font-size: clamp(27px, 4vw, 36px);
+            font-weight: 750;
+
+            background: linear-gradient(90deg, #A78BFA, #38BDF8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
+
+        h2 {
+            margin-top: 30px;
+            margin-bottom: 18px;
+
+            font-size: 21px;
+            color: #E2E8F0;
+            font-weight: 650;
+        }
+
+        /* SEARCH BOX */
+
+        .search {
+            display: block;
+            width: 100%;
+            max-width: 480px;
+
+            padding: 14px 17px;
+            margin: 20px 0 25px;
+
+            background: rgba(23, 32, 51, 0.85);
+            color: #F8FAFC;
+
+            border: 1px solid #293449;
+            border-radius: 11px;
+
+            outline: none;
+            font-size: 14px;
+
+            transition: 0.3s ease;
+        }
+
+        .search::placeholder {
+            color: #64748B;
+        }
+
+        .search:focus {
+            border-color: #8B5CF6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+        }
+
+        /* STATUS MESSAGE */
 
         .status {
-            color: #555;
-            font-size: 16px;
-            margin: 10px 0;
+            color: #94A3B8;
+            font-size: 14px;
+            margin: 12px 0 20px;
         }
 
         .status.error {
-            color: #b91c1c;
+            color: #FB7185;
         }
+
+        /* PROJECT GRID */
+
+        .projects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 22px;
+            margin-top: 20px;
+        }
+
+        /* PROJECT CARD */
+
+        .project-card {
+            min-width: 0;
+            padding: 23px;
+
+            background: rgba(23, 32, 51, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 16px;
+
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+
+            transition: transform 0.3s ease,
+                        border-color 0.3s ease,
+                        box-shadow 0.3s ease;
+
+            animation: cardAppear 0.5s ease both;
+        }
+
+        .project-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(139, 92, 246, 0.55);
+            box-shadow: 0 15px 35px rgba(124, 58, 237, 0.15);
+        }
+
+        .project-card h3 {
+            color: #C4B5FD;
+            font-size: 18px;
+            font-weight: 650;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .project-card p {
+            color: #94A3B8;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        /* OPEN BUTTON */
+
+        .open-btn {
+            background: linear-gradient(135deg, #7C3AED, #2563EB);
+            color: white;
+
+            padding: 10px 16px;
+            margin-top: 18px;
+
+            border: none;
+            border-radius: 8px;
+
+            font-size: 13px;
+            font-weight: 600;
+
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .open-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(124, 58, 237, 0.3);
+        }
+
+        /* DELETE BUTTON */
+
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.13);
+            color: #FB7185;
+
+            padding: 10px 16px;
+            margin-top: 18px;
+            margin-left: 8px;
+
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 8px;
+
+            font-size: 13px;
+            font-weight: 600;
+
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .delete-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: #F87171;
+        }
+
+        /* ANIMATION */
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* TABLET */
+
+        @media (max-width: 768px) {
+
+            body {
+                padding: 25px 4%;
+            }
+
+            .projects {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+            }
+
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 550px) {
+
+            body {
+                padding: 20px 16px;
+            }
+
+            h1 {
+                margin-top: 30px;
+            }
+
+            h2 {
+                font-size: 19px;
+            }
+
+            .projects {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .project-card {
+                padding: 20px;
+            }
+
+            .search {
+                max-width: 100%;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+
+        }
+        /* DELETE PROJECT MODAL */
+
+.delete-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(8px);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.delete-modal.active {
+    display: flex;
+}
+
+.delete-modal-content {
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    background: #172033;
+    border: 1px solid rgba(239, 68, 68, 0.6);
+    border-radius: 18px;
+    box-shadow: 0 0 30px rgba(239, 68, 68, 0.2);
+    color: #F8FAFC;
+    text-align: center;
+}
+
+.delete-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.15);
+    color: #EF4444;
+    font-size: 30px;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.delete-modal-content h2 {
+    color: #F87171;
+    margin-bottom: 15px;
+}
+
+.delete-modal-content p {
+    color: #CBD5E1;
+    line-height: 1.6;
+}
+
+.delete-modal-content strong {
+    color: #A78BFA;
+    overflow-wrap: anywhere;
+}
+
+.delete-warning {
+    font-size: 13px;
+    color: #F87171 !important;
+}
+
+.delete-modal-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.delete-modal-buttons button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#cancelDeleteBtn {
+    background: #293449;
+    color: white;
+}
+
+#confirmDeleteBtn {
+    background: linear-gradient(135deg, #DC2626, #EF4444);
+    color: white;
+}
+
+.delete-modal-buttons button:hover {
+    opacity: 0.85;
+}
+
     </style>
+
 </head>
 
 <body>
 
-    <button class="back-btn"
-        onclick="window.location.href='homepage.html'">← Back</button>
+    <!-- BACK BUTTON -->
 
-    <h1>AI-project mentor</h1>
+    <button class="back-btn"
+        onclick="window.location.href='homepage.html'">
+        ← Back to Home
+    </button>
+
+
+    <!-- PAGE HEADING -->
+
+    <h1>AI Project Mentor</h1>
+
     <h2>Recent Projects</h2>
+
+
+    <!-- SEARCH -->
 
     <input
         class="search"
         type="text"
         id="search"
-        placeholder="Search your projects..."
+        placeholder="🔍 Search your projects..."
         oninput="searchProjects()">
 
-    <div class="status" id="status">Loading your projects...</div>
+
+    <!-- STATUS -->
+
+    <div class="status" id="status">
+        Loading your projects...
+    </div>
+
+
+    <!-- PROJECT LIST -->
 
     <div class="projects" id="projectList"></div>
 
+
+    <!-- EXISTING JAVASCRIPT -->
+
     <script src="auth.js"></script>
+
     <script src="my_projects.js"></script>
 
+    <!-- DELETE PROJECT MODAL -->
+
+<div class="delete-modal" id="deleteModal">
+
+    <div class="delete-modal-content">
+
+        <div class="delete-icon">!</div>
+
+        <h2>Delete Project?</h2>
+
+        <p>
+            Are you sure you want to delete
+            <strong id="deleteProjectName"></strong>?
+        </p>
+
+        <p class="delete-warning">
+            This action cannot be undone.
+        </p>
+
+        <div class="delete-modal-buttons">
+
+            <button id="cancelDeleteBtn">
+                Cancel
+            </button>
+
+            <button id="confirmDeleteBtn">
+                Delete Project
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
 </body>
+
 </html>

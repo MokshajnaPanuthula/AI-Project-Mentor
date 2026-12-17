@@ -1,170 +1,582 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-       <meta charset="UTF-8">
-       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-       <title>AI Project Mentor - Home</title>
-       <style>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Project Mentor - Home</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body.home {
-    background-color: #10182d;
-}
-.menu {
-        position: relative;
-        margin: 20px 0 0 20px;
-}
-.topbar {
-    width: 40px;
-    height: 40px;
-}
-.menu h1 {
-        position: absolute;
-        top: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        margin: 0;
-        color: white;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        font-size: xx-large;
-}
-.menu-btn {
-        font-size: 30px;
-        background: none;
-        border: none;
-        color: white;
-        cursor: pointer;
-}
-.drop-down {
-        display: none;
-        position: absolute;
-        top: 45px;
-        left: 0;
-        z-index: 10;
-        background: white;
-        width: 150px;
-        border-radius: 5px;
-}
-.drop-down.open {
-        display: block;
-}
-.drop-down a {
-        display: block;
-        padding: 12px;
-        text-decoration: none;
-        color: black;
-}
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #F8FAFC;
+            background: #0B1020;
+            position: relative;
+        }
 
-.buttons {
-        display: grid;
-        grid-template-columns: 200px 200px;
-        gap: 200px;
-        column-gap: 200px;
-        row-gap: 70px;
-        justify-content: center;
-        margin-top: 150px;
-    
-}
-.buttons a {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 130px;
-        width: 300px;
-        font-size: 20px;
-        font-family: Arial, sans-serif;
-        text-decoration: none;
-        border-radius: 20px;
-        cursor: pointer;
-        color: whitesmoke;
-        background: linear-gradient(135deg, #69a8ff, #4169d8);
-}
-.buttons a:nth-child(1),
-.buttons a:nth-child(3) {
-    animation: fromLeft 1s ease-out;
-}
+        /* BACKGROUND GLOW */
 
-.buttons a:nth-child(2),
-.buttons a:nth-child(4) {
-    animation: fromRight 1s ease-out;
-}
+        body.home::before,
+        body.home::after {
+            content: "";
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.35;
+            z-index: -1;
+            pointer-events: none;
+        }
 
-@keyframes fromLeft {
-    from {
-        transform: translateX(-500px);
-        opacity: 0;
-    }
+        body.home::before {
+            background: #7C3AED;
+            top: -150px;
+            left: -120px;
+        }
 
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
+        body.home::after {
+            background: #0284C7;
+            bottom: -150px;
+            right: -120px;
+        }
 
-@keyframes fromRight {
-    from {
-        transform: translateX(500px);
-        opacity: 0;
-    }
+        /* TOP MENU */
 
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
-       </style>
-    </head> 
-    <body class="home">
-        <div class="menu">
-            <div class="topbar">
-                <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-label="Open menu">&#9776;</button>
-                <h1>AI project mentor</h1>
-            </div>
-            <div class="drop-down" id="dropDown">
-                <a href="homepage.html">home</a>
-                <a href="about.html">about</a>
-                <a href="contact.html">contact</a>
-                <a href="help.html">help?</a>
-                <a href="#" id="logoutLink" style="color: red;">logout</a>
-            </div>
-        </div>
-        <div class="buttons">
-            <a href="new_project.html">Create your own project</a>
-            <a href="my_projects.html">My projects</a>
-            <a href="ideas.html">Project ideas</a>
-            <a href="AI.html">ask AI to generate</a>
-        </div>
+        .menu {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 85px;
+            padding: 15px 30px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+            background: rgba(11, 16, 32, 0.65);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: 10;
+        }
 
-        <script src="auth.js"></script>
-        <script>
-            // Only logged-in users may see this page
-            requireLogin();
+        .topbar {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-            // ----- Menu: opens and closes only when the button is clicked -----
-            const menuBtn = document.getElementById("menuBtn");
-            const dropDown = document.getElementById("dropDown");
+        .menu h1 {
+            font-size: 28px;
+            font-weight: 750;
+            letter-spacing: 1px;
+            text-align: center;
+            background: linear-gradient(90deg, #A78BFA, #38BDF8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
 
-            function setMenu(open) {
-                dropDown.classList.toggle("open", open);
-                menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        .menu-btn {
+            position: absolute;
+            left: 0;
+            font-size: 29px;
+            background: none;
+            border: none;
+            color: #E2E8F0;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .menu-btn:hover {
+            color: #A78BFA;
+            transform: scale(1.1);
+        }
+
+        /* DROPDOWN MENU */
+
+        .drop-down {
+            display: none;
+            position: absolute;
+            top: 70px;
+            left: 25px;
+            width: 190px;
+            padding: 8px;
+            border-radius: 14px;
+            background: rgba(23, 32, 51, 0.96);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(15px);
+            z-index: 20;
+        }
+
+        .drop-down.open {
+            display: block;
+            animation: menuAppear 0.2s ease;
+        }
+
+        @keyframes menuAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
             }
 
-            menuBtn.addEventListener("click", function (event) {
-                event.stopPropagation(); // so the "click outside" rule below does not close it at once
-                setMenu(!dropDown.classList.contains("open"));
-            });
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
 
-            // Clicking anywhere else, or pressing Esc, closes the menu
-            document.addEventListener("click", function (event) {
-                if (!dropDown.contains(event.target)) setMenu(false);
-            });
-            document.addEventListener("keydown", function (event) {
-                if (event.key === "Escape") setMenu(false);
-            });
+        .drop-down a {
+            display: block;
+            padding: 12px;
+            margin: 3px 0;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #CBD5E1;
+            font-size: 15px;
+            transition: 0.25s ease;
+        }
 
-            // ----- Logout -----
-            document.getElementById("logoutLink").addEventListener("click", function (event) {
+        .drop-down a:hover {
+            background: rgba(139, 92, 246, 0.2);
+            color: #FFFFFF;
+            padding-left: 17px;
+        }
+
+        .drop-down a#logoutLink {
+            color: #FB7185 !important;
+        }
+
+        .drop-down a#logoutLink:hover {
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        /* HERO SECTION */
+
+        .hero {
+            text-align: center;
+            padding: 75px 20px 35px;
+            animation: fadeIn 1s ease;
+        }
+
+        .hero h2 {
+            font-size: clamp(28px, 5vw, 43px);
+            font-weight: 750;
+            margin-bottom: 18px;
+            line-height: 1.2;
+            color: #F8FAFC;
+        }
+
+        .hero h2 span {
+            background: linear-gradient(90deg, #A78BFA, #38BDF8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            max-width: 650px;
+            margin: auto;
+            color: #94A3B8;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        /* MAIN FEATURE CARDS */
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 280px));
+            gap: 30px;
+            justify-content: center;
+            padding: 35px 20px 80px;
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .buttons a {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 190px;
+            padding: 25px 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #F8FAFC;
+            border-radius: 20px;
+
+            background: rgba(23, 32, 51, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+
+            transition: transform 0.3s ease,
+                        border-color 0.3s ease,
+                        box-shadow 0.3s ease;
+        }
+
+        .buttons a:hover {
+            transform: translateY(-9px);
+            border-color: rgba(139, 92, 246, 0.7);
+            box-shadow: 0 15px 35px rgba(124, 58, 237, 0.2);
+        }
+
+        .buttons a:nth-child(1),
+        .buttons a:nth-child(3) {
+            animation: fromLeft 0.9s ease-out both;
+        }
+
+        .buttons a:nth-child(2),
+        .buttons a:nth-child(4) {
+            animation: fromRight 0.9s ease-out both;
+        }
+
+        .buttons a:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .buttons a:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .buttons a:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        .card-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            margin-bottom: 18px;
+            border-radius: 16px;
+            font-size: 29px;
+            background: linear-gradient(
+                135deg,
+                rgba(139, 92, 246, 0.25),
+                rgba(56, 189, 248, 0.2)
+            );
+            border: 1px solid rgba(167, 139, 250, 0.2);
+        }
+
+        .buttons a h3 {
+            font-size: 18px;
+            font-weight: 650;
+            margin-bottom: 9px;
+        }
+
+        .buttons a p {
+            font-size: 13px;
+            color: #94A3B8;
+            line-height: 1.5;
+        }
+
+        /* ANIMATIONS */
+
+        @keyframes fromLeft {
+            from {
+                transform: translateX(-100px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fromRight {
+            from {
+                transform: translateX(100px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748B;
+            font-size: 13px;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        /* MOBILE RESPONSIVENESS */
+
+        @media (max-width: 600px) {
+
+            .menu {
+                min-height: 72px;
+                padding: 12px 18px;
+            }
+
+            .menu h1 {
+                font-size: 21px;
+            }
+
+            .menu-btn {
+                font-size: 25px;
+            }
+
+            .drop-down {
+                left: 12px;
+                top: 62px;
+            }
+
+            .hero {
+                padding: 55px 18px 20px;
+            }
+
+            .hero h2 {
+                font-size: 29px;
+            }
+
+            .hero p {
+                font-size: 14px;
+            }
+
+            .buttons {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 18px;
+                max-width: 380px;
+                padding: 25px 22px 55px;
+            }
+
+            .buttons a {
+                min-height: 155px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="home">
+
+    <!-- TOP MENU -->
+
+    <div class="menu">
+
+        <div class="topbar">
+
+            <button
+                type="button"
+                class="menu-btn"
+                id="menuBtn"
+                aria-expanded="false"
+                aria-label="Open menu"
+                aria-controls="dropDown">
+                &#9776;
+            </button>
+
+            <h1>AI Project Mentor</h1>
+
+        </div>
+
+        <!-- DROPDOWN -->
+
+        <div class="drop-down" id="dropDown">
+
+            <a href="homepage.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+            <a href="help.html">Help?</a>
+            <a href="#" id="logoutLink">Logout</a>
+
+        </div>
+
+    </div>
+
+
+    <!-- HERO SECTION -->
+
+    <section class="hero">
+
+        <h2>
+            Welcome to <span>AI Project Mentor</span>
+        </h2>
+
+        <p>
+            Turn your ideas into reality. Create projects, explore new ideas,
+            manage your work, and use AI to help you build something amazing.
+        </p>
+
+    </section>
+
+
+    <!-- MAIN FEATURES -->
+
+    <div class="buttons">
+
+        <a href="new_project.html">
+
+            <div class="card-icon">💻</div>
+
+            <h3>Create Your Own Project</h3>
+
+            <p>Build and run your own coding projects.</p>
+
+        </a>
+
+
+        <a href="my_projects.html">
+
+            <div class="card-icon">📁</div>
+
+            <h3>My Projects</h3>
+
+            <p>View and manage all your saved projects.</p>
+
+        </a>
+
+
+        <a href="ideas.html">
+
+            <div class="card-icon">💡</div>
+
+            <h3>Project Ideas</h3>
+
+            <p>Discover creative ideas for your next project.</p>
+
+        </a>
+
+
+        <a href="AI.html">
+
+            <div class="card-icon">🤖</div>
+
+            <h3>Ask AI to Generate</h3>
+
+            <p>Get AI assistance to generate project ideas and solutions.</p>
+
+        </a>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        © 2026 AI Project Mentor. All rights reserved.
+    </footer>
+
+
+    <!-- EXISTING AUTHENTICATION -->
+
+    <script src="auth.js"></script>
+
+    <script>
+
+        // Only logged-in users may see this page
+        requireLogin();
+
+
+        // MENU FUNCTIONALITY
+
+        const menuBtn = document.getElementById("menuBtn");
+        const dropDown = document.getElementById("dropDown");
+
+        function setMenu(open) {
+
+            dropDown.classList.toggle("open", open);
+
+            menuBtn.setAttribute(
+                "aria-expanded",
+                open ? "true" : "false"
+            );
+
+            menuBtn.setAttribute(
+                "aria-label",
+                open ? "Close menu" : "Open menu"
+            );
+
+        }
+
+
+        menuBtn.addEventListener("click", function (event) {
+
+            event.stopPropagation();
+
+            setMenu(!dropDown.classList.contains("open"));
+
+        });
+
+
+        // CLOSE MENU WHEN CLICKING OUTSIDE
+
+        document.addEventListener("click", function (event) {
+
+            if (!dropDown.contains(event.target)) {
+                setMenu(false);
+            }
+
+        });
+
+
+        // CLOSE MENU USING ESCAPE
+
+        document.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape") {
+                setMenu(false);
+            }
+
+        });
+
+
+        // LOGOUT FUNCTIONALITY
+
+        document.getElementById("logoutLink").addEventListener(
+            "click",
+            function (event) {
+
                 event.preventDefault();
+
                 logout();
-            });
-        </script>
-    </body>
+
+            }
+        );
+
+    </script>
+
+</body>
 </html>

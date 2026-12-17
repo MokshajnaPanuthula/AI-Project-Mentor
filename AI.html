@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - AI Project Mentor</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #f1f5f9;
+            background:
+                radial-gradient(circle at 15% 15%, #30205c, transparent 35%),
+                radial-gradient(circle at 85% 80%, #142e59, transparent 35%),
+                #080d1b;
+        }
+
+        .page-header {
+            padding: 24px 30px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 11px 20px;
+            border: 1px solid rgba(139, 92, 246, 0.5);
+            border-radius: 10px;
+            background: rgba(139, 92, 246, 0.12);
+            color: #ddd6fe;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #6d28d9;
+            color: white;
+            box-shadow: 0 0 18px rgba(139, 92, 246, 0.35);
+        }
+
+        main {
+            display: grid;
+            place-items: center;
+            padding: 35px 20px 70px;
+        }
+
+        .coming-soon-card {
+            width: 100%;
+            max-width: 620px;
+            padding: 48px 32px;
+            text-align: center;
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            border-radius: 24px;
+            background: linear-gradient(
+                145deg,
+                rgba(30, 41, 75, 0.88),
+                rgba(17, 24, 45, 0.94)
+            );
+            backdrop-filter: blur(16px);
+            box-shadow:
+                0 18px 45px rgba(0, 0, 0, 0.3),
+                0 0 28px rgba(124, 58, 237, 0.14);
+        }
+
+        .ai-icon {
+            display: grid;
+            place-items: center;
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 22px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            box-shadow: 0 0 24px rgba(139, 92, 246, 0.35);
+            color: white;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 14px;
+            border: 1px solid rgba(167, 139, 250, 0.4);
+            border-radius: 20px;
+            background: rgba(139, 92, 246, 0.14);
+            color: #ddd6fe;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        h1 {
+            margin: 20px 0 14px;
+            color: #c4b5fd;
+            font-size: clamp(28px, 5vw, 40px);
+        }
+
+        .description {
+            margin: 0 auto;
+            max-width: 480px;
+            color: #cbd5e1;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        a:focus-visible {
+            outline: 2px solid #60a5fa;
+            outline-offset: 4px;
+        }
+
+        @media (max-width: 600px) {
+            .page-header {
+                padding: 18px;
+            }
+
+            main {
+                padding: 25px 16px 40px;
+            }
+
+            .coming-soon-card {
+                padding: 32px 20px;
+                border-radius: 18px;
+            }
+
+            .description {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="page-header">
+        <a class="back-btn" href="homepage.html">← Back to Home</a>
+    </header>
+
+    <main>
+        <section class="coming-soon-card" aria-labelledby="pageTitle">
+            <div class="ai-icon" aria-hidden="true">AI</div>
+            <span class="status">Coming Soon</span>
+
+            <h1 id="pageTitle">AI Assistant</h1>
+
+            <p class="description">
+                We’re developing an AI assistant to help you explore
+                project ideas and work through development questions.
+                This feature is not yet available. In the meantime,
+                you can continue using the other tools in AI Project Mentor.
+            </p>
+        </section>
+    </main>
+</body>
+</html>
