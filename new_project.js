@@ -715,7 +715,7 @@ async function saveProject() {
     isSaving = true;
     try {
         if (currentProjectId === null) {
-            const name = askProjectName(); // first save: ask for a name
+            const name = await askProjectName(); // first save: ask for a name
             if (name === null) return;
             await createProject(name, code);
         } else {
@@ -759,6 +759,7 @@ runBtn.addEventListener("click", () => sendToBackend("run"));
 debugBtn.addEventListener("click", () => sendToBackend("check"));
 runDebugBtn.addEventListener("click", () => sendToBackend("run_check"));
 stopBtn.addEventListener("click", stopRun);
+document.getElementById("saveBtn").addEventListener("click", saveProject);
 
 // Ctrl+S (or Cmd+S on Mac) saves the project instead of the browser's "Save page" window
 document.addEventListener("keydown", (event) => {
