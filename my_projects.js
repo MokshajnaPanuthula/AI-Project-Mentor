@@ -2,7 +2,7 @@
 // AI Project Mentor - My Projects page
 // Firebase Authentication + Firestore backend
 
-const PROJECTS_URL = API_BASE + "/api/projects";
+const PROJECTS_URL = "/api/projects";
 
 const listBox = document.getElementById("projectList");
 const statusBox = document.getElementById("status");
