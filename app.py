@@ -33,10 +33,14 @@ import subprocess
 import tempfile
 import threading
 import time
+from firebase_admin import auth
 from contextlib import closing
 from datetime import timedelta
 from email.message import EmailMessage
 from functools import wraps
+import base64
+import firebase_admin
+from firebase_admin import credentials, firestore
 
 from flask import Flask, jsonify, request, session
 from flask_cors import CORS
@@ -52,6 +56,44 @@ os.makedirs(DATA_DIR, exist_ok=True)
 DB_PATH = os.path.join(DATA_DIR, "users.db")
 
 app = Flask(__name__)
+
+# =====================================================================
+# FIREBASE INITIALIZATION
+# =====================================================================
+
+firebase_app = None
+firestore_db = None
+
+
+def initialize_firebase():
+    global firebase_app, firestore_db
+
+    firebase_key = os.environ.get("FIREBASE_SERVICE_ACCOUNT_BASE64")
+
+    if not firebase_key:
+        print("[FIREBASE] Credentials not configured. Firebase is disabled.")
+        return
+
+    try:
+        service_account_info = json.loads(
+            base64.b64decode(firebase_key).decode("utf-8")
+        )
+
+        if not firebase_admin._apps:
+            credential = credentials.Certificate(service_account_info)
+            firebase_app = firebase_admin.initialize_app(credential)
+        else:
+            firebase_app = firebase_admin.get_app()
+
+        firestore_db = firestore.client(firebase_app)
+
+        print("[FIREBASE] Connected successfully to Firestore.", flush=True)
+
+    except Exception:
+        print("[FIREBASE ERROR] Firebase initialization failed.", flush=True)
+
+
+initialize_firebase()
 
 
 # =====================================================================
@@ -91,9 +133,20 @@ CORS(
         "http://localhost:5500",
         "https://ai-project-mentor-4a9l.netlify.app"
     ],
-    supports_credentials=True
+    supports_credentials=True,
+    allow_headers=[
+        "Content-Type",
+        "Authorization"
+    ],
+    methods=[
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "OPTIONS"
+    ]
 )
-
 
 # =====================================================================
 # DATABASE
@@ -118,7 +171,20 @@ def init_db():
             )
             """
         )
-        db.execute(
+        # Safely add firebase_uid to existing users table
+    user_columns = {
+        row[1] for row in db.execute("PRAGMA table_info(users)").fetchall()
+    }
+
+    if "firebase_uid" not in user_columns:
+        db.execute("ALTER TABLE users ADD COLUMN firebase_uid TEXT")
+
+    # Ensure each Firebase UID belongs to only one user
+    db.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_users_firebase_uid
+        ON users(firebase_uid)
+    """)
+    db.execute(
             """
             CREATE TABLE IF NOT EXISTS projects (
                 id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -133,7 +199,7 @@ def init_db():
             """
         )
         # Password reset: one row per email (holds the hashed OTP, then a hashed reset token)
-        db.execute(
+    db.execute(
             """
             CREATE TABLE IF NOT EXISTS password_resets (
                 email         TEXT PRIMARY KEY,
@@ -146,11 +212,11 @@ def init_db():
             """
         )
         # One user cannot have two projects with the same name (case-insensitive)
-        db.execute(
+    db.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_projects_user_name "
             "ON projects(user_id, name COLLATE NOCASE)"
         )
-        db.commit()
+    db.commit()
 
 
 init_db()
@@ -163,6 +229,222 @@ init_db()
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 128
+# =====================================================================
+# FIREBASE TOKEN VERIFICATION
+# =====================================================================
+
+def verify_firebase_token():
+    # Check whether Firebase is initialized
+    if firestore_db is None:
+        return None, (
+            jsonify(success=False, message="Firebase is not configured."),
+            503
+        )
+
+    # Get Firebase ID token from request header
+    authorization = request.headers.get("Authorization", "")
+
+    if not authorization.startswith("Bearer "):
+        return None, (
+            jsonify(success=False, message="Firebase token is missing."),
+            401
+        )
+
+    token = authorization.split(" ", 1)[1].strip()
+
+    if not token:
+        return None, (
+            jsonify(success=False, message="Firebase token is empty."),
+            401
+        )
+
+    # Verify token with Firebase
+    try:
+        decoded_token = auth.verify_id_token(token)
+        return decoded_token, None
+
+    except Exception:
+        print("[FIREBASE AUTH] Token verification failed.", flush=True)
+
+        return None, (
+            jsonify(success=False, message="Invalid or expired Firebase token."),
+            401
+        )
+        # =====================================================================
+# FIREBASE USER - SQLITE CONNECTION
+# =====================================================================
+
+def get_or_create_firebase_user(decoded_token, display_name=""):
+
+    firebase_uid = decoded_token.get("uid")
+    email = (decoded_token.get("email") or "").strip().lower()
+
+    if not firebase_uid or not EMAIL_RE.match(email):
+        return None, (
+            jsonify(success=False, message="Invalid Firebase account details."),
+            400
+        )
+
+    name = (display_name or decoded_token.get("name") or "").strip()
+
+    try:
+        with closing(get_db()) as db:
+
+            # Check whether this Firebase account already exists
+            user = db.execute(
+                """
+                SELECT id, name, email, firebase_uid
+                FROM users
+                WHERE firebase_uid = ?
+                """,
+                (firebase_uid,)
+            ).fetchone()
+
+            if user:
+                user = dict(user)
+
+                # Update the name if one was provided
+                if name:
+                    db.execute(
+                        "UPDATE users SET name = ? WHERE id = ?",
+                        (name, user["id"])
+                    )
+                    db.commit()
+                    user["name"] = name
+
+            else:
+                # Do not automatically link an old SQLite account
+                existing_email = db.execute(
+                    "SELECT id FROM users WHERE lower(email) = ?",
+                    (email,)
+                ).fetchone()
+
+                if existing_email:
+                    return None, (
+                        jsonify(
+                            success=False,
+                            message=(
+                                "An account with this email already exists. "
+                                "Please use the existing login system."
+                            )
+                        ),
+                        409
+                    )
+
+                # Create a compatibility record for this Firebase user
+                db.execute(
+                    """
+                    INSERT INTO users (name, email, password_hash, firebase_uid)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (
+                        name,
+                        email,
+                        generate_password_hash(os.urandom(32).hex()),
+                        firebase_uid
+                    )
+                )
+
+                db.commit()
+
+                user = db.execute(
+                    """
+                    SELECT id, name, email, firebase_uid
+                    FROM users
+                    WHERE firebase_uid = ?
+                    """,
+                    (firebase_uid,)
+                ).fetchone()
+
+                user = dict(user)
+
+            # Store the user profile in Firestore
+            firestore_db.collection("users").document(firebase_uid).set(
+                {
+                    "uid": firebase_uid,
+                    "name": user["name"],
+                    "email": user["email"],
+                },
+                merge=True
+            )
+
+            return user, None
+
+    except Exception:
+        print("[FIREBASE USER] Account processing failed.", flush=True)
+
+        return None, (
+            jsonify(
+                success=False,
+                message="Unable to process Firebase account."
+            ),
+            500
+        )
+        # =====================================================================
+# FIREBASE REGISTRATION
+# =====================================================================
+
+@app.route("/api/firebase/register", methods=["POST"])
+def firebase_register():
+
+    decoded_token, error = verify_firebase_token()
+
+    if error:
+        return error
+
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+
+    user, error = get_or_create_firebase_user(decoded_token, name)
+
+    if error:
+        return error
+
+    session.clear()
+    session["user_id"] = user["id"]
+    session.permanent = True
+
+    return jsonify(
+        success=True,
+        message="Firebase account registered successfully.",
+        user={
+            "id": user["id"],
+            "name": user["name"],
+            "email": user["email"]
+        }
+    ), 201
+
+
+# =====================================================================
+# FIREBASE LOGIN / SESSION
+# =====================================================================
+
+@app.route("/api/firebase/session", methods=["POST"])
+def firebase_session():
+
+    decoded_token, error = verify_firebase_token()
+
+    if error:
+        return error
+
+    user, error = get_or_create_firebase_user(decoded_token)
+
+    if error:
+        return error
+
+    session.clear()
+    session["user_id"] = user["id"]
+    session.permanent = True
+
+    return jsonify(
+        success=True,
+        message="Firebase login successful.",
+        user={
+            "id": user["id"],
+            "name": user["name"],
+            "email": user["email"]
+        }
+    ), 200
 
 # Simple brute-force protection: max failed logins per (IP, email) in a time window
 MAX_FAILED_LOGINS = 5
@@ -393,7 +675,15 @@ def forgot_request():
 
     otp = None
     with closing(get_db()) as db:
-        user = db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
+        user = db.execute(
+    """
+    SELECT id
+    FROM users
+    WHERE lower(email) = ?
+    AND firebase_uid IS NULL
+    """,
+    (email,)
+).fetchone()
         if user:
             otp = f"{secrets.randbelow(10 ** OTP_LENGTH):0{OTP_LENGTH}d}"
             db.execute(
@@ -426,7 +716,25 @@ def forgot_verify():
     now = time.time()
 
     with closing(get_db()) as db:
-        row = db.execute("SELECT * FROM password_resets WHERE email = ?", (email,)).fetchone()
+
+        legacy_user = db.execute(
+            """
+            SELECT id
+            FROM users
+            WHERE lower(email) = ?
+            AND firebase_uid IS NULL
+            """,
+            (email,)
+        ).fetchone()
+
+        if legacy_user is None:
+            return invalid
+
+        row = db.execute(
+            "SELECT * FROM password_resets WHERE email = ?",
+            (email,)
+        ).fetchone()
+    
         if row is None or row["otp_hash"] is None or now > row["otp_expires"]:
             return invalid
 
@@ -477,7 +785,15 @@ def forgot_reset():
                 or not hmac.compare_digest(row["token_hash"], hash_secret(f"{email}:{token}"))):
             return expired
 
-        user = db.execute("SELECT id, name, email FROM users WHERE email = ?", (email,)).fetchone()
+        user = db.execute(
+            """
+            SELECT id, name, email
+            FROM users
+            WHERE lower(email) = ?
+            AND firebase_uid IS NULL
+            """,
+            (email,)
+        ).fetchone()
         if user is None:
             return expired
 
@@ -576,6 +892,49 @@ def reply(success, stage, output="", errors="", warnings="", exit_code=None,
 @app.route("/")
 def home():
     return "AI Project Mentor Backend is Running!"
+
+# =====================================================================
+# FIREBASE CONNECTION TEST
+# =====================================================================
+
+@app.route("/api/firebase-test", methods=["GET"])
+def firebase_test():
+    if firestore_db is None:
+        return jsonify(
+            success=False,
+            message="Firebase is not configured or connection failed."
+        ), 503
+
+    try:
+        test_ref = firestore_db.collection(
+            "connection_tests"
+        ).document("backend_test")
+
+        test_ref.set({
+            "status": "connected",
+            "tested_at": firestore.SERVER_TIMESTAMP
+        })
+
+        document = test_ref.get()
+
+        if document.exists:
+            return jsonify(
+                success=True,
+                message="Firebase Firestore connected successfully!"
+            )
+
+        return jsonify(
+            success=False,
+            message="Firebase document verification failed."
+        ), 500
+
+    except Exception:
+        print("[FIREBASE ERROR] Firestore test failed.", flush=True)
+
+        return jsonify(
+            success=False,
+            message="Unable to communicate with Firestore."
+        ), 500
 
 
 # ---------------------------------------------------------------------
@@ -1006,14 +1365,12 @@ if __name__ == "__main__":
     # debug=True is fine locally; never use it in production
     app.run(host="127.0.0.1", port=5000, debug=True)
     
-    
-# Temporary GCC verification endpoint
+    # =====================================================================
+# GCC VERIFICATION ENDPOINT
+# =====================================================================
 
 @app.route("/check-gcc")
 def check_gcc():
-    import shutil
-    import subprocess
-
     gcc_path = shutil.which("gcc")
 
     if not gcc_path:
@@ -1032,5 +1389,9 @@ def check_gcc():
     }
 
 
+# =====================================================================
+# START THE SERVER
+# =====================================================================
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=True)
