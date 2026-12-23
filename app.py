@@ -157,9 +157,10 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
-
 def init_db():
     with closing(get_db()) as db:
+
+        # Users table
         db.execute(
             """
             CREATE TABLE IF NOT EXISTS users (
@@ -171,20 +172,27 @@ def init_db():
             )
             """
         )
+
         # Safely add firebase_uid to existing users table
-    user_columns = {
-        row[1] for row in db.execute("PRAGMA table_info(users)").fetchall()
-    }
+        user_columns = {
+            row[1] for row in db.execute(
+                "PRAGMA table_info(users)"
+            ).fetchall()
+        }
 
-    if "firebase_uid" not in user_columns:
-        db.execute("ALTER TABLE users ADD COLUMN firebase_uid TEXT")
+        if "firebase_uid" not in user_columns:
+            db.execute(
+                "ALTER TABLE users ADD COLUMN firebase_uid TEXT"
+            )
 
-    # Ensure each Firebase UID belongs to only one user
-    db.execute("""
-        CREATE UNIQUE INDEX IF NOT EXISTS idx_users_firebase_uid
-        ON users(firebase_uid)
-    """)
-    db.execute(
+        # Ensure each Firebase UID belongs to only one user
+        db.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_users_firebase_uid
+            ON users(firebase_uid)
+        """)
+
+        # Projects table
+        db.execute(
             """
             CREATE TABLE IF NOT EXISTS projects (
                 id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -198,8 +206,9 @@ def init_db():
             )
             """
         )
-        # Password reset: one row per email (holds the hashed OTP, then a hashed reset token)
-    db.execute(
+
+        # Password reset table
+        db.execute(
             """
             CREATE TABLE IF NOT EXISTS password_resets (
                 email         TEXT PRIMARY KEY,
@@ -211,12 +220,14 @@ def init_db():
             )
             """
         )
-        # One user cannot have two projects with the same name (case-insensitive)
-    db.execute(
+
+        # One user cannot have two projects with the same name
+        db.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_projects_user_name "
             "ON projects(user_id, name COLLATE NOCASE)"
         )
-    db.commit()
+
+        db.commit()
 
 
 init_db()
