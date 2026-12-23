@@ -1,6 +1,6 @@
+
 // AI Project Mentor - My Projects page
-// Shows the projects the logged-in user saved with Ctrl+S.
-// Needs auth.js to be loaded first (it provides API_BASE and requireLogin).
+// Firebase Authentication + Firestore backend
 
 const PROJECTS_URL = API_BASE + "/api/projects";
 
@@ -16,14 +16,18 @@ function setStatus(text, isError) {
     statusBox.style.display = text ? "block" : "none";
 }
 
-// SQLite stores the time in UTC ("2026-11-30 10:15:00"), so convert it to local time
+// Format Firestore dates or ISO date strings.
 function formatDate(value) {
-    const date = new Date(String(value).replace(" ", "T") + "Z");
-    return isNaN(date) ? "" : date.toLocaleString();
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    return isNaN(date.getTime())
+        ? ""
+        : date.toLocaleString();
 }
 
-// Builds one project card. textContent is used (not innerHTML), so a project
-// name can never be treated as HTML.
+// Build one project card.
 function buildCard(project) {
     const card = document.createElement("div");
     card.className = "project-card";
@@ -32,7 +36,10 @@ function buildCard(project) {
     title.textContent = project.name;
 
     const info = document.createElement("p");
-    info.textContent = project.language.toUpperCase() + " project · saved " + formatDate(project.updated_at);
+    info.textContent =
+        project.language.toUpperCase() +
+        " project · saved " +
+        formatDate(project.updated_at);
 
     const openBtn = document.createElement("button");
     openBtn.className = "open-btn";
@@ -45,18 +52,28 @@ function buildCard(project) {
     deleteBtn.addEventListener("click", () => deleteProject(project));
 
     card.append(title, info, openBtn, deleteBtn);
+
     return card;
 }
 
 function renderProjects() {
     const query = searchBox.value.trim().toLowerCase();
-    const shown = allProjects.filter((p) => p.name.toLowerCase().includes(query));
+
+    const shown = allProjects.filter((project) =>
+        project.name.toLowerCase().includes(query)
+    );
 
     listBox.textContent = "";
-    shown.forEach((project) => listBox.appendChild(buildCard(project)));
+
+    shown.forEach((project) => {
+        listBox.appendChild(buildCard(project));
+    });
 
     if (allProjects.length === 0) {
-        setStatus("You have no saved projects yet. Open \"Create your own project\" and press Ctrl+S to save one.", false);
+        setStatus(
+            'You have no saved projects yet. Open "Create your own project" and press Ctrl+S to save one.',
+            false
+        );
     } else if (shown.length === 0) {
         setStatus("No projects match your search.", false);
     } else {
@@ -64,26 +81,30 @@ function renderProjects() {
     }
 }
 
-// Called by the search box (oninput in the HTML)
+// Search projects.
 function searchProjects() {
     renderProjects();
 }
 
+// Open project.
 function openProject(id) {
-    window.location.href = "new_project.html?id=" + encodeURIComponent(id);
+    window.location.href =
+        "new_project.html?id=" + encodeURIComponent(id);
 }
 
+// Delete project.
 async function deleteProject(project) {
-
     const confirmed = await confirmDeleteProject(project.name);
 
     if (!confirmed) return;
 
     try {
-        const response = await fetch(PROJECTS_URL + "/" + project.id, {
-            method: "DELETE",
-            credentials: "include",
-        });
+        const response = await apiFetch(
+            PROJECTS_URL + "/" + encodeURIComponent(project.id),
+            {
+                method: "DELETE"
+            }
+        );
 
         if (response.status === 401) {
             window.location.href = "login.html";
@@ -93,22 +114,34 @@ async function deleteProject(project) {
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            setStatus(data.message || "Could not delete the project.", true);
+            setStatus(
+                data.message || "Could not delete the project.",
+                true
+            );
             return;
         }
 
-        allProjects = allProjects.filter((p) => p.id !== project.id);
+        allProjects = allProjects.filter(
+            (p) => p.id !== project.id
+        );
+
         renderProjects();
 
         setStatus("Project deleted successfully.", false);
 
     } catch (error) {
-        setStatus("Cannot reach the server. Is app.py running?", true);
+        console.error("Delete project error:", error);
+
+        setStatus(
+            "Cannot reach the server. Please try again.",
+            true
+        );
     }
 }
+
+// Delete confirmation modal.
 function confirmDeleteProject(projectName) {
     return new Promise((resolve) => {
-
         const modal = document.getElementById("deleteModal");
         const nameText = document.getElementById("deleteProjectName");
         const confirmBtn = document.getElementById("confirmDeleteBtn");
@@ -140,24 +173,41 @@ function confirmDeleteProject(projectName) {
     });
 }
 
+// Load projects from the authenticated user's Firestore collection.
 async function loadProjects() {
-    await requireLogin(); // sends logged-out visitors to the login page
+    const user = await requireLogin();
+
+    if (!user) return;
 
     try {
-        const response = await fetch(PROJECTS_URL, { credentials: "include" });
+        const response = await apiFetch(PROJECTS_URL);
+
         if (response.status === 401) {
             window.location.href = "login.html";
             return;
         }
+
         const data = await response.json();
+
         if (!response.ok || !data.success) {
-            setStatus(data.message || "Could not load your projects.", true);
+            setStatus(
+                data.message || "Could not load your projects.",
+                true
+            );
             return;
         }
-        allProjects = data.projects;
+
+        allProjects = data.projects || [];
+
         renderProjects();
+
     } catch (error) {
-        setStatus("Cannot reach the server. Is app.py running?", true);
+        console.error("Load projects error:", error);
+
+        setStatus(
+            "Cannot reach the server. Please try again.",
+            true
+        );
     }
 }
 

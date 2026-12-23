@@ -1,4 +1,5 @@
-// AI Project Mentor - Create Account Page
+
+// AI Project Mentor - Firebase Create Account Page
 
 const API_URL = "https://ai-project-mentor-x2tv.onrender.com";
 
@@ -29,6 +30,11 @@ form.addEventListener("submit", async (event) => {
         return;
     }
 
+    if (!email) {
+        showMessage("Please enter your email address.", "error");
+        return;
+    }
+
     if (password.length < 8) {
         showMessage("Password must be at least 8 characters.", "error");
         return;
@@ -42,30 +48,26 @@ form.addEventListener("submit", async (event) => {
     signupBtn.disabled = true;
     showMessage("Creating your account...", "");
 
-    let firebaseUserCreated = false;
-
     try {
-        // 1. Create account using Firebase Authentication
+        // STEP 1: Create account in Firebase Authentication.
         const credential =
             await firebaseAuth.createUserWithEmailAndPassword(
                 email,
                 password
             );
 
-        firebaseUserCreated = true;
-
-        // 2. Save user's name in Firebase profile
+        // STEP 2: Save the user's name in Firebase Authentication.
         await credential.user.updateProfile({
             displayName: name
         });
 
-        // 3. Get Firebase ID token
+        // STEP 3: Get Firebase ID token.
         const idToken = await credential.user.getIdToken(true);
 
-        // 4. Send token and name to Flask backend
+        // STEP 4: Send the token and name to Flask.
+        // Flask will verify the token and save the profile in Firestore.
         const response = await fetch(API_URL + "/api/firebase/register", {
             method: "POST",
-            credentials: "include",
             headers: {
                 "Content-Type": "application/json",
                 "Authorization": "Bearer " + idToken
@@ -77,47 +79,38 @@ form.addEventListener("submit", async (event) => {
 
         const data = await response.json();
 
-        if (response.ok && data.success) {
-            showMessage("Account created successfully! Redirecting...", "success");
-
-            window.location.href = "homepage.html";
-        } else {
-            // Firebase account exists, but backend registration failed
-            await firebaseAuth.signOut();
-
-            showMessage(
-                data.message || "Account created, but server registration failed. Please try logging in.",
-                "error"
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message ||
+                "Account created, but profile synchronization failed."
             );
-
-            signupBtn.disabled = false;
         }
+
+        showMessage(
+            "Account created successfully! Redirecting...",
+            "success"
+        );
+
+        window.location.href = "homepage.html";
 
     } catch (error) {
         console.error("Registration error:", error);
 
-        if (firebaseUserCreated) {
-            await firebaseAuth.signOut();
-            showMessage(
-                "Your Firebase account was created, but backend registration failed. Please try logging in.",
-                "error"
-            );
-        } else {
-            let errorMessage = "Could not create your account.";
+        let errorMessage = "Could not create your account.";
 
-            if (error.code === "auth/email-already-in-use") {
-                errorMessage = "This email is already registered. Please log in.";
-            } else if (error.code === "auth/invalid-email") {
-                errorMessage = "Please enter a valid email address.";
-            } else if (error.code === "auth/weak-password") {
-                errorMessage = "Please choose a stronger password.";
-            } else if (error.code === "auth/network-request-failed") {
-                errorMessage = "Network error. Please check your internet connection.";
-            }
-
-            showMessage(errorMessage, "error");
+        if (error.code === "auth/email-already-in-use") {
+            errorMessage = "This email is already registered. Please log in.";
+        } else if (error.code === "auth/invalid-email") {
+            errorMessage = "Please enter a valid email address.";
+        } else if (error.code === "auth/weak-password") {
+            errorMessage = "Please choose a stronger password.";
+        } else if (error.code === "auth/network-request-failed") {
+            errorMessage = "Network error. Please check your internet connection.";
+        } else if (error.message) {
+            errorMessage = error.message;
         }
 
+        showMessage(errorMessage, "error");
         signupBtn.disabled = false;
     }
 });

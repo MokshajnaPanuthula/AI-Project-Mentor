@@ -28,11 +28,11 @@ let liveInput = null;   // the text box where the user types input
 
 // ---------- Login check ----------
 
-requireLogin().then(() => loadProjectFromUrl());
-
-function goToLogin() {
-    window.location.href = "login.html";
-}
+requireLogin().then((user) => {
+    if (user) {
+        loadProjectFromUrl();
+    }
+});
 
 // ---------- Small pop-up message (toast) ----------
 
@@ -178,14 +178,9 @@ function disconnectJdoodle() {
 // ---------- Get authentication token ----------
 
 async function getJdoodleToken() {
-
-    const response = await fetch(
-        API_BASE + "/api/compiler/token",
-        {
-            method: "POST",
-            credentials: "include"
-        }
-    );
+    const response = await apiFetch("/api/compiler/token", {
+        method: "POST"
+    });
 
     if (response.status === 401) {
         goToLogin();
@@ -521,9 +516,10 @@ async function pollRun(run) {
     let since = 0;
     while (!run.stopped) {
         try {
-            const response = await fetch(RUN_SESSION_URL + "/" + run.id + "?since=" + since, {
-                credentials: "include",
-            });
+            const response = await apiFetch(
+                RUN_SESSION_URL + "/" + run.id + "?since=" + since
+            );
+            }
             if (response.status === 401) {
                 goToLogin();
                 return;
@@ -651,54 +647,64 @@ function askProjectName() {
 
 // Saves new code into a project that already exists.
 async function updateProject(projectId, code) {
-    const response = await fetch(PROJECTS_URL + "/" + projectId, {
+    const response = await apiFetch(PROJECTS_URL + "/" + encodeURIComponent(projectId), {
         method: "PUT",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: code }),
+        body: JSON.stringify({ code: code })
     });
+
     if (response.status === 401) {
         goToLogin();
         return null;
     }
+
     const data = await response.json();
+
     if (!response.ok || !data.success) {
         showToast(data.message || "Could not save the project.", "error");
         return null;
     }
+
     setCurrentProject(data.project.id, data.project.name);
     showToast('Saved "' + data.project.name + '"', "success");
+
     return data.project;
 }
 
 // Saves the code as a brand-new project with the name the user typed.
 async function createProject(name, code) {
-    const response = await fetch(PROJECTS_URL, {
+    const response = await apiFetch(PROJECTS_URL, {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name, code: code, language: "c" }),
+        body: JSON.stringify({
+            name: name,
+            code: code,
+            language: "c"
+        })
     });
+
     if (response.status === 401) {
         goToLogin();
         return;
     }
+
     const data = await response.json();
 
     if (response.status === 409 && data.existing_id) {
-        // Same name already used: ask before replacing
         const replace = window.confirm(
             'A project named "' + name + '" already exists.\nReplace it with this code?'
         );
+
         if (replace) {
             await updateProject(data.existing_id, code);
         }
+
         return;
     }
+
     if (!response.ok || !data.success) {
         showToast(data.message || "Could not save the project.", "error");
         return;
     }
+
     setCurrentProject(data.project.id, data.project.name);
     showToast('Saved "' + data.project.name + '"', "success");
 }
@@ -729,27 +735,35 @@ async function saveProject() {
 }
 
 // ---------- Open a saved project (new_project.html?id=3) ----------
-
 async function loadProjectFromUrl() {
     const id = new URLSearchParams(window.location.search).get("id");
-    if (!id || !/^\d+$/.test(id)) return;
+
+    if (!id) return;
 
     try {
-        const response = await fetch(PROJECTS_URL + "/" + id, { credentials: "include" });
+        const response = await apiFetch(
+            PROJECTS_URL + "/" + encodeURIComponent(id)
+        );
+
         if (response.status === 401) {
             goToLogin();
             return;
         }
+
         const data = await response.json();
+
         if (!response.ok || !data.success) {
             showToast(data.message || "Could not open the project.", "error");
             return;
         }
+
         editor.value = data.project.code;
         setCurrentProject(data.project.id, data.project.name);
+
         showToast('Opened "' + data.project.name + '"', "success");
+
     } catch (error) {
-        showToast("Cannot reach the backend. Is app.py running?", "error");
+        showToast("Cannot reach the backend. Please try again.", "error");
     }
 }
 

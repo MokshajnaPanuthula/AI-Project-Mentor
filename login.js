@@ -1,4 +1,5 @@
-// AI Project Mentor - Login Page
+
+// AI Project Mentor - Firebase Login Page
 
 const API_URL = "https://ai-project-mentor-x2tv.onrender.com";
 
@@ -28,99 +29,57 @@ form.addEventListener("submit", async (event) => {
     showMessage("Logging in...", "");
 
     try {
-        // STEP 1: Try Firebase Authentication
-        try {
-            const credential =
-                await firebaseAuth.signInWithEmailAndPassword(
-                    email,
-                    password
-                );
-
-            const idToken = await credential.user.getIdToken(true);
-
-            // STEP 2: Create Flask session using Firebase token
-            const response = await fetch(
-                API_URL + "/api/firebase/session",
-                {
-                    method: "POST",
-                    credentials: "include",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": "Bearer " + idToken
-                    }
-                }
+        // STEP 1: Authenticate directly with Firebase.
+        const credential =
+            await firebaseAuth.signInWithEmailAndPassword(
+                email,
+                password
             );
 
-            const data = await response.json();
+        // STEP 2: Get Firebase ID token.
+        const idToken = await credential.user.getIdToken(true);
 
-            if (response.ok && data.success) {
-                showMessage("Login successful! Redirecting...", "success");
-                window.location.href = "homepage.html";
-                return;
-            }
-
-            await firebaseAuth.signOut();
-
-            showMessage(
-                data.message || "Unable to create login session.",
-                "error"
-            );
-
-            loginBtn.disabled = false;
-            return;
-
-        } catch (firebaseError) {
-
-            // If Firebase doesn't recognize the account,
-            // try the existing SQLite login system.
-            const legacyLoginErrors = [
-                "auth/user-not-found",
-                "auth/invalid-credential",
-                "auth/wrong-password"
-            ];
-
-            if (!legacyLoginErrors.includes(firebaseError.code)) {
-                throw firebaseError;
-            }
-        }
-
-        // STEP 3: Existing SQLite login fallback
-        const response = await fetch(API_URL + "/api/login", {
+        // STEP 3: Verify the token with Flask and sync the profile.
+        const response = await fetch(API_URL + "/api/firebase/session", {
             method: "POST",
-            credentials: "include",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + idToken
             },
-            body: JSON.stringify({
-                email: email,
-                password: password
-            })
+            body: JSON.stringify({})
         });
 
         const data = await response.json();
 
-        if (response.ok && data.success) {
-            showMessage("Login successful! Redirecting...", "success");
-            window.location.href = "homepage.html";
-        } else {
-            showMessage(
-                data.message || "Invalid email or password.",
-                "error"
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to verify your Firebase account."
             );
-            loginBtn.disabled = false;
         }
+
+        showMessage("Login successful! Redirecting...", "success");
+
+        window.location.href = "homepage.html";
 
     } catch (error) {
         console.error("Login error:", error);
 
-        let errorMessage = "Cannot reach the server. Please try again.";
+        let errorMessage = "Login failed. Please try again.";
 
         if (error.code === "auth/invalid-email") {
             errorMessage = "Please enter a valid email address.";
+        } else if (
+            error.code === "auth/invalid-credential" ||
+            error.code === "auth/user-not-found" ||
+            error.code === "auth/wrong-password"
+        ) {
+            errorMessage = "Invalid email or password.";
         } else if (error.code === "auth/too-many-requests") {
             errorMessage = "Too many attempts. Please try again later.";
         } else if (error.code === "auth/network-request-failed") {
             errorMessage = "Network error. Check your internet connection.";
+        } else if (error.message) {
+            errorMessage = error.message;
         }
 
         showMessage(errorMessage, "error");

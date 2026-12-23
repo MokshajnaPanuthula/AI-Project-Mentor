@@ -1,31 +1,87 @@
-// AI Project Mentor - shared login helpers (used by the home page and the New Project page)
-// Open the site at http://127.0.0.1:5500 (not "localhost") so the login cookie works.
+
+// AI Project Mentor - Firebase authentication helpers
 
 const API_BASE = "https://ai-project-mentor-x2tv.onrender.com";
 
-// Sends visitors who are not logged in to the login page.
-// Returns the user's details ({id, name, email}) when logged in.
+// Wait until Firebase has restored the user's login state.
+function getFirebaseUser() {
+    return new Promise((resolve) => {
+        const unsubscribe = firebaseAuth.onAuthStateChanged((user) => {
+            unsubscribe();
+            resolve(user);
+        });
+    });
+}
+
+// Get the current Firebase ID token.
+async function getFirebaseIdToken() {
+    const user = firebaseAuth.currentUser;
+
+    if (!user) {
+        throw new Error("User is not logged in.");
+    }
+
+    return await user.getIdToken();
+}
+
+// Make authenticated requests to the Flask backend.
+async function apiFetch(endpoint, options = {}) {
+    const token = await getFirebaseIdToken();
+
+    const headers = {
+        ...(options.headers || {}),
+        "Authorization": "Bearer " + token
+    };
+
+    if (options.body && !headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    return fetch(API_BASE + endpoint, {
+        ...options,
+        headers
+    });
+}
+
+// Redirect visitors who are not logged in.
+// Returns user details when authenticated.
 async function requireLogin() {
     try {
-        const response = await fetch(API_BASE + "/api/me", { credentials: "include" });
-        if (response.status === 401) {
+        const firebaseUser = await getFirebaseUser();
+
+        if (!firebaseUser) {
             window.location.href = "login.html";
             return null;
         }
+
+        const response = await apiFetch("/api/me");
+
+        if (response.status === 401) {
+            await firebaseAuth.signOut();
+            window.location.href = "login.html";
+            return null;
+        }
+
+        if (!response.ok) {
+            throw new Error("Unable to verify your account.");
+        }
+
         const data = await response.json();
         return data.user;
+
     } catch (error) {
-        // Backend not running: nothing to check yet.
+        console.error("Authentication error:", error);
         return null;
     }
 }
 
-// Logs the user out and returns to the first page (create account).
+// Log out using Firebase Authentication.
 async function logout() {
     try {
-        await fetch(API_BASE + "/api/logout", { method: "POST", credentials: "include" });
+        await firebaseAuth.signOut();
     } catch (error) {
-        // ignore: we still leave the page below
+        console.error("Logout error:", error);
     }
+
     window.location.href = "create-acc.html";
 }
