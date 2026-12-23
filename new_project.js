@@ -6,7 +6,7 @@
 
 const RUN_URL = API_BASE + "/run";
 const RUN_SESSION_URL = API_BASE + "/api/run";
-const PROJECTS_URL = API_BASE + "/api/projects";
+const PROJECTS_URL = "/api/projects";
 
 const editor = document.getElementById("codeEditor");
 const terminal = document.getElementById("terminalOutput");
@@ -512,39 +512,55 @@ function finishRun(run, exitCode, note) {
 }
 
 // Asks the backend for new output again and again until the program ends
+
 async function pollRun(run) {
     let since = 0;
+
     while (!run.stopped) {
         try {
             const response = await apiFetch(
                 RUN_SESSION_URL + "/" + run.id + "?since=" + since
             );
-            }
+
             if (response.status === 401) {
                 goToLogin();
                 return;
             }
+
             if (response.status === 404) {
                 finishRun(run, null, "The program session has ended.");
                 return;
             }
+
             const data = await response.json();
+
             if (run.stopped) return;
 
             data.chunks.forEach((chunk) => {
-                appendChunk(chunk.text, chunk.stream === "err" ? "#ff6b6b" : "#ddd");
+                appendChunk(
+                    chunk.text,
+                    chunk.stream === "err" ? "#ff6b6b" : "#ddd"
+                );
             });
+
             since = data.next;
+
             if (data.chunks.length) scrollTerminal();
 
             if (data.finished) {
                 finishRun(run, data.exit_code);
                 return;
             }
+
         } catch (error) {
-            finishRun(run, null, "Lost connection to the backend. Is app.py running?");
+            finishRun(
+                run,
+                null,
+                "Lost connection to the backend. Is app.py running?"
+            );
             return;
         }
+
         await sleep(120);
     }
 }
