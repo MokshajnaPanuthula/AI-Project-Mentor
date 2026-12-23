@@ -89,8 +89,11 @@ def initialize_firebase():
 
         print("[FIREBASE] Connected successfully to Firestore.", flush=True)
 
-    except Exception:
-        print("[FIREBASE ERROR] Firebase initialization failed.", flush=True)
+    except Exception as error:
+        print(
+            f"[FIREBASE ERROR] {type(error).__name__}: {error}",
+            flush=True
+        )
 
 
 initialize_firebase()
