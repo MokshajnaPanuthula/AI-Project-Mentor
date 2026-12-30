@@ -94,21 +94,25 @@ GitHub: [MokshajnaPanuthula](https://github.com/MokshajnaPanuthula)
 
 _This project is actively under development. More features and improvements are coming._
 
+
+---
+
 ## 📸 Project Screenshots
 
-### Homepage
+### 🏠 Homepage
+![AI Project Mentor Homepage](screenshots/homepage.png)
 
-![Homepage](screenshots/homepage.png)
+### 📁 My Projects
+![My Projects](screenshots/myprojects.png)
 
-### Project Editor
+### 💻 New Project Workspace
+![New Project Workspace](screenshots/newproject.png)
 
-![Project Editor](screenshots/newproject.png)
+### 💡 Project Ideas
+![Project Ideas](screenshots/projectideas.png)
 
-### My projects
+---
 
-![my projects](screenshots/myprojects.png)
+🌐 **Live Demo:** https://ai-project-mentor-4a9l.netlify.app/
 
-### Project Ideas
-
-![project ideas](screenshots/projectideas.png)
 
