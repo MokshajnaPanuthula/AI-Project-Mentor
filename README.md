@@ -96,17 +96,9 @@ _This project is actively under development. More features and improvements are 
 
 ## 📸 Project Screenshots
 
-### Login Page
-
-![Login](screenshots/login.png)
-
 ### Homepage
 
 ![Homepage](screenshots/homepage.png)
-
-### Project Ideas
-
-![project ideas](screenshots/projectideas.png)
 
 ### Project Editor
 
@@ -115,3 +107,8 @@ _This project is actively under development. More features and improvements are 
 ### My projects
 
 ![my projects](screenshots/myprojects.png)
+
+### Project Ideas
+
+![project ideas](screenshots/projectideas.png)
+
