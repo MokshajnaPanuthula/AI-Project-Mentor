@@ -97,19 +97,20 @@ _This project is actively under development. More features and improvements are 
 
 ---
 
+
 ## 📸 Project Screenshots
 
 ### 🏠 Homepage
-![AI Project Mentor Homepage](screenshots/homepage.png)
+![AI Project Mentor Homepage](homepage.png)
 
 ### 📁 My Projects
-![My Projects](screenshots/myprojects.png)
+![My Projects](myprojects.png)
 
 ### 💻 New Project Workspace
-![New Project Workspace](screenshots/newproject.png)
+![New Project Workspace](newproject.png)
 
 ### 💡 Project Ideas
-![Project Ideas](screenshots/projectideas.png)
+![Project Ideas](projectideas.png)
 
 ---
 
